@@ -156,6 +156,9 @@ MISSING_CUISINES = {
     "McDonald's": "burger", "KFC": "chicken", "Swiss Chalet": "chicken", "Pita Pit": "pita", "Extreme Pita": "pita",
     "New York Fries": "fries;poutine", "Pretzelmaker": "pretzels", "Taco Bell": "tex-mex", "Subway": "sandwich",
     "The Nacho Shoppe": "nachos", "Portage": "canadian", "Merchant Tavern": "canadian", "Rabble": "canadian",
+    "Bergs Famous Ice Cream": "ice_cream", "Capt Submarine Paradise": "sandwich", "City Light Buffet": "chinese",
+    "Flavours Indian Cuisine": "indian", "Havali Express": "indian", "Jack's Restaurant": "seafood;steak_house",
+    "Manchu Wok": "chinese", "Rustler's": "regional", "St. John's Fish Exchange": "seafood",
     "Freak Lunchbox": "candy", "The Candy Corner": "candy",
 }
 

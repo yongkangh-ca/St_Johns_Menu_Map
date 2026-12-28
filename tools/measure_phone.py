@@ -64,6 +64,7 @@ def measure_visit(page: Page) -> list[Measurement]:
         "Type a search": lambda: page.locator("#search-box").press_sequentially("sushi", delay=150),
         "Clear the search": lambda: page.fill("#search-box", ""),
         "Untick a kind of place": lambda: page.tap("[data-group='bar']"),
+        "Tick a food": lambda: tick_food(page),
         "Open a place": lambda: page.locator("#results .card-name").first.tap(),
     }
     measurements = [measure_step(page, session, step, action) for step, action in steps.items()]
@@ -88,6 +89,11 @@ def read_work_ms(session: CDPSession) -> float:
 def open_page(page: Page) -> None:
     page.goto("/")
     page.locator("#results .card").first.wait_for()
+
+
+def tick_food(page: Page) -> None:
+    page.tap("#food-choices summary")
+    page.locator("#food-boxes input").first.tap()
 
 
 def swipe(session: CDPSession, start: tuple[int, int], right: int = 0, down: int = 0) -> None:

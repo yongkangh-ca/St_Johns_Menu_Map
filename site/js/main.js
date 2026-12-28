@@ -1,18 +1,26 @@
 // Starts the page: loads the places, and decides which ones the list and the map show.
 
 import { setUpMap, showOnlyOnMap, showPlacesOnMap, openOnMap } from "./map_view.js";
+import { FOOD_GROUPS } from "./food_groups.js";
 import { createCard } from "./place_card.js";
 
 const SEARCH_WAIT_MS = 400;
+// The same width as for phones in css/site.css
+const PHONE_SCREEN = "(max-width: 860px)";
 
 // Each entry has the place, its card in the list, and its text for the search. They are made once,
 // because making them again for every letter is slow on a phone.
 let entries = [];
+// One for each kind of food: its checkbox, and the number beside it
+let foodChoices = [];
 let searchTimer = 0;
 
 const searchBox = document.getElementById("search-box");
 const allGroupsBox = document.getElementById("all-groups");
 const groupBoxes = [...document.querySelectorAll("#group-choices [name='group']")];
+const foodPart = document.getElementById("food-choices");
+const foodSummary = document.getElementById("food-summary");
+const clearFoodButton = document.getElementById("clear-food");
 const listTitle = document.getElementById("list-title");
 const results = document.getElementById("results");
 
@@ -31,6 +39,10 @@ async function start() {
   searchBox.addEventListener("input", search);
   allGroupsBox.addEventListener("change", chooseAllGroups);
   for (const box of groupBoxes) box.addEventListener("change", chooseGroups);
+  foodChoices = FOOD_GROUPS.map(createFoodChoice);
+  clearFoodButton.addEventListener("click", clearFood);
+  // A phone has little space, so there the visitor opens this part
+  foodPart.open = !window.matchMedia(PHONE_SCREEN).matches;
   // After a reload, some browsers remember which boxes were ticked
   chooseGroups();
 }
@@ -40,7 +52,28 @@ function createEntry(place) {
     place,
     card: createCard(place, () => openOnMap(place.id)),
     searchText: simplify(`${place.name} ${place.description} ${place.address}`),
+    foodIds: FOOD_GROUPS
+      .filter((food) => food.cuisines.some((cuisine) => place.cuisines.includes(cuisine)))
+      .map((food) => food.id),
   };
+}
+
+function createFoodChoice(food) {
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.value = food.id;
+  box.addEventListener("change", showMatches);
+  const count = document.createElement("span");
+  count.className = "food-count";
+  const label = document.createElement("label");
+  label.append(box, food.label, count);
+  document.getElementById("food-boxes").append(label);
+  return { id: food.id, label: food.label, box, count };
+}
+
+function clearFood() {
+  for (const choice of foodChoices) choice.box.checked = false;
+  showMatches();
 }
 
 function chooseAllGroups() {
@@ -67,18 +100,42 @@ function search() {
 // The list shows every match, also the ones outside the part of the map on the screen
 function showMatches() {
   const matches = findMatches();
+  showFoodChoices();
   showOnlyOnMap(new Set(matches.map((entry) => entry.place.id)));
   results.replaceChildren(...matches.map((entry) => entry.card));
   listTitle.textContent = describeList(matches.length);
 }
 
+// The numbers follow the other choices: with only cafes ticked, "Pizza" counts the cafes with pizza
+function showFoodChoices() {
+  const placesOfAnyFood = findPlacesOfAnyFood();
+  for (const choice of foodChoices) {
+    choice.count.textContent = placesOfAnyFood.filter((entry) => entry.foodIds.includes(choice.id)).length;
+  }
+  const chosenLabels = findChosenFood().map((choice) => choice.label);
+  foodSummary.textContent = chosenLabels.join(", ") || "everything";
+  clearFoodButton.hidden = chosenLabels.length === 0;
+}
+
+function findChosenFood() {
+  return foodChoices.filter((choice) => choice.box.checked);
+}
+
 function describeList(matchCount) {
   if (!groupBoxes.some((box) => box.checked)) return "Nothing is ticked. Tick a kind of place to see it.";
-  if (matchCount === 0) return "No place found. Try another word, or tick more kinds.";
+  if (matchCount === 0) return "No place found. Try another word, or tick more boxes.";
   return matchCount === 1 ? "1 place" : `${matchCount} places`;
 }
 
+// No food ticked means every food, so one tick is enough to see only pizza
 function findMatches() {
+  const chosenFoodIds = findChosenFood().map((choice) => choice.id);
+  const placesOfAnyFood = findPlacesOfAnyFood();
+  if (chosenFoodIds.length === 0) return placesOfAnyFood;
+  return placesOfAnyFood.filter((entry) => entry.foodIds.some((id) => chosenFoodIds.includes(id)));
+}
+
+function findPlacesOfAnyFood() {
   const chosenGroups = new Set(groupBoxes.filter((box) => box.checked).map((box) => box.value));
   const searchWords = simplify(searchBox.value).split(" ").filter(Boolean);
   return entries.filter(({ place, searchText }) => chosenGroups.has(place.group) && hasWords(searchText, searchWords));

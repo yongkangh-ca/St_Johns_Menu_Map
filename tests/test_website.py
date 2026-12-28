@@ -141,3 +141,28 @@ def test_several_kinds_can_be_ticked_at_the_same_time(page: Page):
     expect(all_box).to_have_js_property("indeterminate", True)
     all_box.check()
     expect(names).to_have_count(len(EXAMPLE_PLACES))
+
+
+def test_a_ticked_food_shows_only_that_food(page: Page):
+    names = page.locator("#results .card-name")
+    page.get_by_role("checkbox", name="Pizza and Italian").check()
+    expect(names).to_have_text(["Test Kitchen Pizza"])
+    page.get_by_role("checkbox", name="Burgers").check()
+    expect(names).to_have_text(["Test Kitchen Pizza", "Pretend Burgers"])
+    expect(page.locator("#food-summary")).to_have_text("Pizza and Italian, Burgers")
+    # Kinds of places and food work together
+    page.get_by_role("checkbox", name="Restaurants").uncheck()
+    expect(names).to_have_text(["Pretend Burgers"])
+    expect(page.locator(".pin:not(.is-hidden)")).to_have_count(1)
+    expect(page.locator("#food-boxes label", has_text="Pizza").locator(".food-count")).to_have_text("0")
+    page.get_by_role("button", name="Show every food again").click()
+    expect(names).to_have_count(len([place for place in EXAMPLE_PLACES if place["group"] != "restaurant"]))
+
+
+def test_the_food_boxes_start_closed_on_a_phone(empty_page: Page):
+    empty_page.set_viewport_size({"width": 390, "height": 844})
+    empty_page.goto("/")
+    expect(empty_page.locator("#results .card").first).to_be_visible()
+    expect(empty_page.get_by_role("checkbox", name="Burgers")).to_be_hidden()
+    empty_page.click("#food-choices summary")
+    expect(empty_page.get_by_role("checkbox", name="Burgers")).to_be_visible()

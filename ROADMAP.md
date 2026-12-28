@@ -4,6 +4,14 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 16:05 · Add checkboxes for 20 kinds of food
+
+- **What:** Below the kinds of places there are now 20 kinds of food to tick, each with the number of
+  places (`site/js/food_groups.js`). On a phone this part starts closed. A few places got their
+  missing food, and every ice cream shop now counts as ice cream.
+- **Why:** The user wanted more categories, because there are hundreds of restaurants. Places whose
+  food is not known disappear while a food is ticked.
+
 ### 2026-12-28 15:58 · Add checkboxes, map edges and a phone speed test
 
 - **What:** The map stops at the edges of the St. John's area (`site/js/map_view.js`). Checkboxes

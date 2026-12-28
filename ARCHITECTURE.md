@@ -17,6 +17,7 @@ Overture Maps  -->  tools/update_places.py  -->  site/places.json  -->  the page
 | `site/js/main.js` | Loads the places, and decides which ones to show |
 | `site/js/map_view.js` | The map and its pins |
 | `site/js/place_card.js` | The card with the basic facts, used by the list and the map |
+| `site/js/food_groups.js` | The food checkboxes, and which cuisines belong to each |
 | `site/js/place_icons.js` | The small picture for each kind of food |
 | `tools/update_places.py` | Runs the whole download, step by step. Uses the next six files |
 | `tools/describe_place.py` | Turns the tags of OpenStreetMap into the facts on a card |
@@ -46,6 +47,8 @@ Overture Maps  -->  tools/update_places.py  -->  site/places.json  -->  the page
   `tools/check_websites.py` after `update_places.py`, and add the bad ones to `place_fixes.py`.
 - **OpenStreetMap wins, Overture fills the gaps.** Overture has more websites, but also many places
   that closed long ago. So a new place from it needs a high confidence (`SURE_ENOUGH`).
+- **Two sets of checkboxes.** Every place has exactly one kind, and all kinds start ticked. A place can
+  have several foods or none that we know, so no food ticked means everything.
 - **The list does not follow the map.** It shows every place that matches the ticked kinds and the search.
 - **The map has edges.** `AREA_CORNERS` in `map_view.js` is a little larger than the area of
   `update_places.py`. The farthest zoom depends on the screen: the area must always fill it.

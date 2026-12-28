@@ -52,11 +52,17 @@ a { color: var(--sea); text-underline-offset: 3px; }
   width: 100%; padding: 11px 13px; background: var(--paper);
   border: 1px solid var(--quiet); border-radius: var(--round);
 }
-#group-choices { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
 #group-choices legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
-#group-choices label { display: flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; }
+#food-choices { margin-top: 10px; }
+#food-choices summary { font-weight: 600; min-height: 32px; line-height: 32px; cursor: pointer; }
+#food-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0; }
+#food-boxes label { min-height: 26px; line-height: 1.2; font-size: 14px; }
+.food-count { color: var(--quiet); margin-left: auto; font-variant-numeric: tabular-nums; }
+#clear-food { margin-top: 6px; padding: 4px 11px; border: 1px solid var(--quiet); border-radius: 7px; background: var(--paper); }
+.choices label { display: flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; }
 /* The colour of the box is the colour of the pins */
-#group-choices input { width: 18px; height: 18px; margin: 0; accent-color: var(--kind, var(--sea)); cursor: inherit; }
+.choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--kind, var(--sea)); cursor: inherit; }
 #list-title { font-weight: 600; }
 
 /* ---------- The card of one place, in the list and on the map ---------- */
@@ -110,4 +116,6 @@ button.card-name:hover { text-decoration: underline; }
   body { grid-template-columns: 1fr; grid-template-rows: 34dvh 1fr; }
   #map { grid-row: 1; }
   #panel { grid-row: 2; scrollbar-gutter: auto; }
+  /* Large enough for a finger */
+  #food-boxes label { min-height: 36px; }
 }

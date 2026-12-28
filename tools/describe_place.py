@@ -58,6 +58,8 @@ def describe_place(element: dict) -> dict:
     street_address = write_street_address(tags)
     is_other_town = bool(town) and "john" not in town.lower()
     cuisines = tags.get("cuisine") or MISSING_CUISINES.get(name, "")
+    if kind == "ice_cream" and "ice_cream" not in cuisines:
+        cuisines = f"ice_cream;{cuisines}"
     cuisines = [part.strip().lower() for part in cuisines.split(";") if part.strip()]
     return {
         "name": name,

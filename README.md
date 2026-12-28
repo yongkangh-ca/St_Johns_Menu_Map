@@ -14,7 +14,8 @@ Double-click `Start Food Map.bat`. The page opens at <http://127.0.0.1:5090/>.
 You need [uv](https://docs.astral.sh/uv/), which installs Python.
 
 - The colour of a pin is the kind of place, its picture is the food. Zoom in to see the names.
-- The list shows all places. Tick the kinds you want to see, and search for a name, a kind of food
+- The list shows all places. Tick the kinds of places you want to see. Tick a food, for example
+  "Pizza and Italian", to see only places with that food. You can also search for a name, a kind of food
   or a street. The list and the map always show the same places.
 - The map ends at the edges of the St. John's area.
 - Click a name or a pin to open the place on the map.
@@ -37,6 +38,7 @@ desktop computer made 4 times slower to imitate a middle-class phone:
 | Open the page | 0.75 s | 0.14 s |
 | Zoom the map out | 0.39 s | 0.17 s |
 | Type a search | 0.32 s | under 0.05 s |
+| Tick a food | 0.15 s | under 0.05 s |
 | Swipe through the list | 0.04 s | under 0.05 s |
 | Do nothing for 5 seconds | 0.004 s | under 0.05 s |
 

@@ -1,6 +1,7 @@
 """Checks the rules of tools/update_places.py, and the places it saved in site/places.json."""
 
 import json
+import re
 
 from tools.describe_place import describe_place, is_usable_website, write_description, write_street_address
 from tools.nearest_street import add_missing_streets
@@ -11,6 +12,9 @@ FEWEST_PLACES = 550
 FEWEST_WEBSITES = 500
 # The edges of the map, the same as AREA_CORNERS in site/js/map_view.js
 SOUTH, NORTH, WEST, EAST = 47.40, 47.72, -53.00, -52.48
+# The website has boxes for cafes and bars, so these need no box for food
+CUISINES_WITHOUT_A_BOX = {"coffee_shop", "tea", "cocktails", "wine", "whisky", "beer", "tapas", "french", "european"}
+FOOD_GROUPS_FILE = PLACES_FILE.parent / "js" / "food_groups.js"
 GROUPS = {"restaurant", "fast-food", "cafe", "sweets", "bar"}
 
 
@@ -33,6 +37,19 @@ def test_every_saved_place_has_its_basic_facts():
         assert place["group"] in GROUPS
         assert SOUTH < place["latitude"] < NORTH
         assert WEST < place["longitude"] < EAST
+
+
+def test_every_cuisine_has_a_box_on_the_website():
+    cuisine_lists = re.findall(r"cuisines:\s*\[(.*?)\]", FOOD_GROUPS_FILE.read_text(encoding="utf-8"), re.DOTALL)
+    cuisines_with_a_box = set(re.findall(r'"([^"]+)"', " ".join(cuisine_lists)))
+    places = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
+    cuisines = {cuisine for place in places for cuisine in place["cuisines"]}
+    assert cuisines - cuisines_with_a_box - CUISINES_WITHOUT_A_BOX == set()
+
+
+def test_an_ice_cream_shop_sells_ice_cream():
+    shop = describe_place(make_element("Test Cones", amenity="ice_cream"))
+    assert (shop["cuisines"], shop["description"]) == (["ice_cream"], "Ice cream shop")
 
 
 def test_a_description_says_the_kind_and_the_food_once():
