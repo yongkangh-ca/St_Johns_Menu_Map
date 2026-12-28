@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'">
   <title>St. John's Food Map</title>
   <meta name="description" content="Places to eat and drink in and around St. John's, Newfoundland, on one map.">
+  <meta name="theme-color" content="#ffcf3f">
   <link rel="icon" href="images/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/site.css">
@@ -17,6 +18,8 @@
     <header class="site-header">
       <h1>St. John's Food Map</h1>
       <p>Places to eat and drink in and around the city.</p>
+    </header>
+    <div class="filters">
       <label class="search-label" for="search-box">Find a place, a kind of food or a street</label>
       <input id="search-box" type="search" placeholder="sushi, Duckworth Street" autocomplete="off">
       <!-- main.js adds the other checkboxes from data/restaurants/categories.json -->
@@ -30,7 +33,7 @@
         <button type="button" id="clear-food" hidden>Show every food again</button>
       </details>
       <p id="list-title" role="status">Loading the places.</p>
-    </header>
+    </div>
     <div id="results"></div>
     <!-- js/place_list.js adds more rows when this comes near the screen -->
     <p id="list-end" hidden>Loading more places.</p>

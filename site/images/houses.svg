@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 112" width="440" height="112">
+  <!-- Jellybean Row: the coloured wooden houses of St. John's. The light comes from the left.
+       The left and right edges fit together, so css/site.css can repeat the picture. -->
+  <defs>
+    <g id="window"><rect width="11" height="16" fill="#fff"/><rect x="2" y="2" width="7" height="12" fill="#22384a"/><path d="M2 2h7l-7 8z" fill="#5f8296"/><rect x="2" y="7.3" width="7" height="1.4" fill="#fff"/></g>
+    <g id="door"><rect width="13" height="25" fill="#fff"/><rect x="2" y="6" width="9" height="19" fill="#1f2430"/><rect x="2" y="2" width="9" height="3" fill="#ffcf3f"/></g>
+  </defs>
+  <g transform="translate(0 0)">
+    <path d="M0 38h55v70H0z" fill="#c8372d"/><path d="M48 38h7v70h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 36h57v5H-1z" fill="#fff"/><path d="M0 41h55v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="49"/><use href="#window" x="34" y="49"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="33" y="83"/>
+  </g>
+  <g transform="translate(55 0)">
+    <path d="M0 24L5 7H45L50 24z" fill="#3c4250"/><path d="M37 7h8L50 24h-9z" fill="#2a2f3a"/>
+    <use href="#window" x="19.5" y="9"/>
+    <path d="M0 24h50v84H0z" fill="#2f7f8f"/><path d="M43 24h7v84h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 22h52v5H-1z" fill="#fff"/><path d="M0 27h50v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="35"/><use href="#window" x="29" y="35"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="28" y="83"/>
+    <use href="#window" x="8" y="55"/><use href="#window" x="29" y="55"/>
+  </g>
+  <g transform="translate(105 0)">
+    <path d="M0 42L27 22L54 42z" fill="#f7f3ea"/><path d="M0 42L27 22L54 42" fill="none" stroke="#3c4250" stroke-width="4"/>
+    <path d="M0 42h54v66H0z" fill="#f7f3ea"/><path d="M47 42h7v66h-7z" fill="#1f2430" opacity=".2"/>
+    <use href="#window" x="8" y="53"/><use href="#window" x="33" y="53"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="32" y="83"/>
+  </g>
+  <g transform="translate(159 0)">
+    <path d="M0 32h52v76H0z" fill="#d14f93"/><path d="M45 32h7v76h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 30h54v5H-1z" fill="#fff"/><path d="M0 35h52v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="43"/><use href="#window" x="31" y="43"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="30" y="83"/>
+    <use href="#window" x="8" y="63"/><use href="#window" x="31" y="63"/>
+  </g>
+  <g transform="translate(211 0)">
+    <path d="M0 20L5 3H53L58 20z" fill="#3c4250"/><path d="M45 3h8L58 20h-9z" fill="#2a2f3a"/>
+    <use href="#window" x="23.5" y="5"/>
+    <path d="M0 20h58v88H0z" fill="#ee8322"/><path d="M51 20h7v88h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 18h60v5H-1z" fill="#fff"/><path d="M0 23h58v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="31"/><use href="#window" x="37" y="31"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="36" y="83"/>
+    <use href="#window" x="8" y="51"/><use href="#window" x="37" y="51"/>
+  </g>
+  <g transform="translate(269 0)">
+    <path d="M0 40h50v68H0z" fill="#3b6fb5"/><path d="M43 40h7v68h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 38h52v5H-1z" fill="#fff"/><path d="M0 43h50v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="51"/><use href="#window" x="29" y="51"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="28" y="83"/>
+  </g>
+  <g transform="translate(319 0)">
+    <path d="M0 28L28 8L56 28z" fill="#c8372d"/><path d="M0 28L28 8L56 28" fill="none" stroke="#3c4250" stroke-width="4"/>
+    <path d="M0 28h56v80H0z" fill="#c8372d"/><path d="M49 28h7v80h-7z" fill="#1f2430" opacity=".2"/>
+    <use href="#window" x="8" y="39"/><use href="#window" x="35" y="39"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="34" y="83"/>
+    <use href="#window" x="8" y="59"/><use href="#window" x="35" y="59"/>
+  </g>
+  <g transform="translate(375 0)">
+    <path d="M0 36L5 19H60L65 36z" fill="#3c4250"/><path d="M52 19h8L65 36h-9z" fill="#2a2f3a"/>
+    <use href="#window" x="27" y="21"/>
+    <path d="M0 36h65v72H0z" fill="#f7f3ea"/><path d="M58 36h7v72h-7z" fill="#1f2430" opacity=".2"/>
+    <path d="M-1 34h67v5H-1z" fill="#fff"/><path d="M0 39h65v2H0z" fill="#1f2430" opacity=".25"/>
+    <use href="#window" x="8" y="47"/><use href="#window" x="44" y="47"/>
+    <use href="#window" x="8" y="79"/><use href="#door" x="43" y="83"/>
+  </g>
+  <path d="M0 108h440v4H0z" fill="#1f2430"/>
+</svg>

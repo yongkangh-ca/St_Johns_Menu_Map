@@ -75,6 +75,7 @@ Microsoft Edge and need no internet.
 | `tools/measure_phone.py` | Measures how much computing the page needs on a phone |
 | `tools/hidden_browser.py` | Opens the page in a hidden browser, for the tests and tools |
 | `tools/take_pictures.py` | Takes pictures of the page, to check it or for this README |
+| `tools/update_icon_font.py` | Downloads the icon font again, after you add an icon |
 | `tools/example_places.py` | Invented places for the tests and the README picture |
 
 ## License
@@ -87,3 +88,6 @@ The code has the [MIT license](LICENSE). Parts made by others:
   mostly CDLA-Permissive-2.0 ([sources and licenses](https://docs.overturemaps.org/attribution/)).
 - [Leaflet](https://leafletjs.com), which draws the map: BSD 2-Clause license, in
   `site/vendor/leaflet/LICENSE.txt`.
+- The icons are from [Material Symbols](https://fonts.google.com/icons) by Google: Apache License 2.0.
+  The font of the titles is [Fredoka](https://fonts.google.com/specimen/Fredoka): SIL Open Font
+  License 1.1. Both licenses are in `site/vendor/fonts/`.

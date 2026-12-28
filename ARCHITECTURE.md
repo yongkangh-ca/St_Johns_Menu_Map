@@ -21,7 +21,11 @@ Overture Maps  -->  tools/update_places.py  -->  site/data/  -->  the page in th
 | `site/js/place_list.js` | The rows of the list: adds more while scrolling, and opens a chain |
 | `site/js/map_view.js` | The map and its pins |
 | `site/js/place_card.js` | The card with the basic facts, used by the list and the map |
-| `site/js/place_icons.js` | The small picture for each kind of food |
+| `site/js/place_icons.js` | The small picture for each kind of food: a letter of the icon font |
+| `site/css/site.css` | The look: colours, sizes, phone layout |
+| `site/images/houses.svg` | The row of houses under the title. It repeats on a wide screen |
+| `site/vendor/` | Parts made by others: Leaflet, the title font and the icon font, with their licenses |
+| `tools/update_icon_font.py` | Downloads the icon font again, after you add an icon |
 | `tools/update_places.py` | Runs the whole download, step by step. Uses the next eight files |
 | `tools/data_files.py` | Reads and writes the files in `site/data/` |
 | `tools/describe_place.py` | Turns the tags of OpenStreetMap into the facts on a card |

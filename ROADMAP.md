@@ -4,6 +4,17 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 20:02 · Restyle the page after Jellybean Row
+
+- **What:** New look in `site/css/site.css`: a yellow header with the painted houses of St. John's
+  (`site/images/houses.svg`), one house colour for each kind of place, checkboxes in coloured frames,
+  links as buttons, larger zoom buttons. Drawn icons (a small icon font in `site/vendor/fonts/`)
+  replace the emoji. `tools/update_icon_font.py` makes the font, `tests/test_icon_font.py` checks it.
+- **Why:** The user asked for a more beautiful page. Emoji look different on every device and were hard to
+  see in small pins. The fonts are in the project because the page may load nothing from other sites.
+  The download grew from 93 to 123 KB; the work on a phone stayed the same. No dark look: the map
+  pictures are always light. The colour test now checks the background, because pins are filled now.
+
 ### 2026-12-28 16:21 · Show each chain as one row, and load the list bit by bit
 
 - **What:** The list starts with 20 rows and adds more while scrolling (`site/js/place_list.js`). All

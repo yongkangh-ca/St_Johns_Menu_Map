@@ -9,7 +9,9 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "brotli>=1.2.1",
     "duckdb>=2.0.1",
+    "fonttools>=4.69.1",
     "playwright>=1.66.1",
     "pytest>=9.2.0",
     "pytest-xdist>=3.9.0",

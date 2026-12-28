@@ -1,19 +1,34 @@
-/* The look of the page. Each kind of place has its own colour: on the checkboxes, pins and cards. */
+/* The look of the page. The colours come from Jellybean Row, the painted wooden houses of St. John's.
+   Each kind of place has its own house colour: on the checkboxes, pins and cards. */
+
+@font-face {
+  font-family: "Fredoka"; font-weight: 600; font-display: swap;
+  src: url("../vendor/fonts/fredoka.woff2") format("woff2");
+}
+/* js/place_icons.js says which letter is which icon */
+@font-face {
+  font-family: "Food Icons"; font-display: block;
+  src: url("../vendor/fonts/food-icons.woff2") format("woff2");
+}
 
 :root {
-  --fog: #edf2f3;
+  color-scheme: light;
+  --yellow: #ffcf3f;
   --paper: #ffffff;
-  --sea: #16343d;
-  --quiet: #55707a;
-  --line: #d3dee1;
-  --mustard: #f2bd45;
-  --restaurant: #c4472f;
-  --fast-food: #e09a1a;
+  --ink: #1f2430;
+  --quiet: #5b6070;
+  --line: #e4e2dd;
+  --soft: #f6f4ef;
+  --restaurant: #c8372d;
+  --fast-food: #ee8322;
   --cafe: #8a5a3c;
-  --sweets: #c9528f;
+  --sweets: #d14f93;
   --bar: #2f7f8f;
   --panel-width: 440px;
-  --round: 10px;
+  --side: 22px;
+  --round: 12px;
+  --title-font: "Fredoka", "Segoe UI", system-ui, sans-serif;
+  --text-font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -23,94 +38,129 @@ body {
   height: 100dvh;
   display: grid;
   grid-template-columns: var(--panel-width) 1fr;
-  color: var(--sea);
-  background: var(--fog);
-  font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.45 var(--text-font);
 }
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-a { color: var(--sea); text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .quiet { color: var(--quiet); }
 
-/* The kinds of places. "--kind" is used by the checkboxes, the pins and the cards. */
+/* The kinds of places. "--kind" is used by the checkboxes, the pins and the cards.
+   "--on-kind" is the colour of an icon on it: white is hard to see on orange. */
 .is-restaurant, [data-category="restaurant"] { --kind: var(--restaurant); }
-.is-fast-food, [data-category="fast-food"] { --kind: var(--fast-food); }
+.is-fast-food, [data-category="fast-food"] { --kind: var(--fast-food); --on-kind: var(--ink); }
 .is-cafe, [data-category="cafe"] { --kind: var(--cafe); }
 .is-sweets, [data-category="sweets"] { --kind: var(--sweets); }
 .is-bar, [data-category="bar"] { --kind: var(--bar); }
 
+.card-icon, .pin-face {
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--kind); color: var(--on-kind, var(--paper));
+  font-family: "Food Icons"; line-height: 1;
+}
+
 /* ---------- Left panel ---------- */
 
-#panel { overflow-y: auto; min-width: 0; scrollbar-gutter: stable; }
-.site-header { padding: 22px 22px 12px; }
-.site-header h1 { margin: 0; font-size: 29px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
-.site-header p { margin: 8px 0 0; }
-.search-label { display: block; font-weight: 600; margin: 14px 0 5px; }
-#search-box {
-  width: 100%; padding: 11px 13px; background: var(--paper);
-  border: 1px solid var(--quiet); border-radius: var(--round);
+#panel { overflow-y: auto; min-width: 0; }
+/* The houses stand at the bottom of the yellow sky */
+.site-header {
+  --houses-height: 96px;
+  padding: 24px var(--side) calc(var(--houses-height) + 18px);
+  background: var(--yellow) url("../images/houses.svg") left bottom / auto var(--houses-height) repeat-x;
 }
-.choices { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
-#category-choices legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
-#food-choices { margin-top: 10px; }
-#food-choices summary { font-weight: 600; min-height: 32px; line-height: 32px; cursor: pointer; }
-#food-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0; }
-#food-boxes label { min-height: 26px; line-height: 1.2; font-size: 14px; }
-.food-count { color: var(--quiet); margin-left: auto; font-variant-numeric: tabular-nums; }
-#clear-food { margin-top: 6px; padding: 4px 11px; border: 1px solid var(--quiet); border-radius: 7px; background: var(--paper); }
-.choices label { display: flex; align-items: center; gap: 7px; min-height: 32px; cursor: pointer; }
+.site-header h1 { margin: 0; font: 600 39px/1.05 var(--title-font); }
+.site-header p { margin: 7px 0 0; }
+.filters { padding: 18px var(--side) 14px; }
+.search-label, #category-choices legend { display: block; padding: 0; margin-bottom: 7px; font-weight: 600; }
+#search-box {
+  width: 100%; height: 48px; padding: 0 15px; background: var(--paper);
+  border: 2px solid var(--ink); border-radius: var(--round);
+}
+#search-box::placeholder { color: var(--quiet); }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.choices label { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
 /* The colour of the box is the colour of the pins */
-.choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--kind, var(--sea)); cursor: inherit; }
-#list-title { font-weight: 600; }
+.choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--kind, var(--ink)); cursor: inherit; }
+#category-choices label { padding: 0 14px 0 11px; border: 1.5px solid var(--line); border-radius: 20px; }
+#category-choices label:has(:checked) {
+  border-color: var(--kind, var(--ink));
+  background: color-mix(in srgb, var(--kind, var(--ink)) 10%, var(--paper));
+}
+
+#food-choices { margin-top: 12px; border: 1.5px solid var(--line); border-radius: var(--round); }
+#food-choices summary {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 15px;
+  font-weight: 600; list-style: none; cursor: pointer;
+}
+#food-choices summary::-webkit-details-marker { display: none; }
+#food-summary { min-width: 0; font-weight: 400; }
+#food-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin: 0; padding: 0 15px 10px; }
+#food-boxes label { min-height: 34px; line-height: 1.2; font-size: 15px; }
+.food-count { color: var(--quiet); margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+#clear-food {
+  margin: 0 15px 14px; min-height: 40px; padding: 0 15px;
+  border: 1.5px solid var(--ink); border-radius: 20px; background: var(--paper);
+}
+#list-title { margin: 18px 0 0; font: 600 22px/1.2 var(--title-font); }
+
+/* The small arrow of everything that opens. It points up while it is open. */
+#food-choices summary::after, .chain > .card .card-name::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 auto;
+  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+#food-choices[open] summary::after, .chain.is-open > .card .card-name::after { margin-top: 5px; transform: rotate(225deg); }
 
 /* ---------- The card of one place, in the list and on the map ---------- */
 
-#results { border-top: 1px solid var(--line); background: var(--paper); }
-.card { display: flex; gap: 14px; padding: 13px 22px; }
-#results .card { border-bottom: 1px solid var(--line); }
-#list-end { margin: 0; padding: 14px 22px; color: var(--quiet); }
-.card-icon {
-  flex: 0 0 46px; height: 46px; display: grid; place-items: center; font-size: 23px;
-  border-radius: 50%; border: 2.5px solid var(--kind);
-}
-.card-facts { min-width: 0; overflow-wrap: anywhere; }
+.card { display: flex; gap: 14px; padding: 15px var(--side); }
+#results .card { border-top: 1px solid var(--line); }
+#list-end { margin: 0; padding: 14px var(--side); color: var(--quiet); }
+.card-icon { flex: 0 0 44px; height: 44px; font-size: 26px; }
+.card-facts { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
 .card .card-facts p { margin: 0; }
 .card .card-facts p:empty { display: none; }
-.card-name { display: block; padding: 0; border: 0; background: none; text-align: left; font-size: 16.5px; font-weight: 700; line-height: 1.3; }
-button.card-name:hover { text-decoration: underline; }
-.card-links { display: flex; flex-wrap: wrap; gap: 2px 16px; padding-top: 3px; }
-
-/* A chain: one card for all branches. The arrow turns when the branches are open. */
-.chain > .card { align-items: center; }
-.chain > .card .card-name { display: flex; align-items: center; gap: 9px; }
-.chain > .card .card-name::after {
-  content: ""; width: 7px; height: 7px; margin-top: -4px;
-  border: solid var(--quiet); border-width: 0 2px 2px 0; transform: rotate(45deg);
+.card-name { display: block; padding: 0; border: 0; background: none; text-align: left; font-size: 17px; font-weight: 700; line-height: 1.3; }
+button.card-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card .card-links { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; }
+.card-links a, .leaflet-container .card-links a {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+  border-radius: 16px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none;
 }
-.chain.is-open > .card .card-name::after { margin-top: 4px; transform: rotate(225deg); }
-.branches { background: var(--fog); }
-.branches .card { padding-left: 82px; }
+.card-links a:hover { background: var(--yellow); }
+
+/* A chain: one card for all branches */
+.chain > .card { align-items: center; position: relative; }
+.chain > .card .card-name { display: flex; align-items: center; width: 100%; }
+/* Makes the whole card a part of the button, so it is easy to hit */
+.chain > .card .card-name::before { content: ""; position: absolute; inset: 0; }
+.chain > .card:hover { background: var(--soft); }
+.branches .card { padding-left: calc(var(--side) + 58px); }
 .branches .card-icon { display: none; }
-.branches .card-name { font-size: 15px; }
+.branches .card-name { font-size: 16px; }
 
 /* ---------- Map ---------- */
 
 #map { background: #d5e4e8; }
-.leaflet-popup-content { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--sea); }
-.leaflet-popup-content .card { padding: 15px 26px 15px 15px; }
-.leaflet-container .card-links a { color: var(--sea); }
+.leaflet-container { font-family: var(--text-font); }
+.leaflet-popup-content-wrapper { border-radius: var(--round); }
+.leaflet-popup-content { margin: 0; font: 15px/1.45 var(--text-font); color: var(--ink); }
+.leaflet-popup-content .card { padding: 17px 30px 17px 16px; }
+.leaflet-touch .leaflet-bar { border: 0; border-radius: var(--round); overflow: hidden; box-shadow: 0 2px 8px #1f243040; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; color: var(--ink); }
 
 .pin { --pin-size: 26px; }
 .pin-face {
-  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
-  width: var(--pin-size); height: var(--pin-size); border-radius: 50%;
-  background: var(--paper); border: 2.5px solid var(--kind); font-size: calc(var(--pin-size) * 0.5); line-height: 1;
+  position: absolute; transform: translate(-50%, -50%);
+  width: var(--pin-size); height: var(--pin-size);
+  border: 2px solid var(--paper); font-size: calc(var(--pin-size) * 0.62);
 }
 .pin-name {
   display: none; position: absolute; top: calc(var(--pin-size) / 2 + 3px); transform: translateX(-50%);
-  width: max-content; max-width: 130px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--sea);
+  width: max-content; max-width: 130px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.15; color: var(--ink);
   text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper);
 }
 .pin.is-hidden, .pin.is-waiting { display: none; }
@@ -125,14 +175,24 @@ button.card-name:hover { text-decoration: underline; }
 
 /* Far away: coloured dots */
 .is-far .pin { --pin-size: 13px; }
-.is-far .pin-face { font-size: 0; background: var(--kind); border: 1.5px solid var(--paper); }
+.is-far .pin-face { font-size: 0; border-width: 1.5px; }
 
 /* ---------- Phones: the map stays on top, the list scrolls below ---------- */
 
 @media (max-width: 860px) {
+  :root { --side: 16px; }
   body { grid-template-columns: 1fr; grid-template-rows: 34dvh 1fr; }
   #map { grid-row: 1; }
-  #panel { grid-row: 2; scrollbar-gutter: auto; }
+  #panel { grid-row: 2; }
+  .site-header { --houses-height: 50px; padding-top: 12px; padding-bottom: calc(var(--houses-height) + 6px); }
+  .site-header h1 { font-size: 32px; }
+  /* The title says enough, and the first places need the room */
+  .site-header p { display: none; }
+  .filters { padding: 12px var(--side); }
+  .choices { gap: 6px; margin-top: 12px; }
+  #food-choices { margin-top: 8px; }
+  #list-title { margin-top: 12px; }
   /* Large enough for a finger */
-  #food-boxes label { min-height: 36px; }
+  .choices label, #food-boxes label, #clear-food { min-height: 44px; }
+  .card-links a, .leaflet-container .card-links a { min-height: 40px; border-radius: 20px; }
 }

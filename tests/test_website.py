@@ -63,8 +63,8 @@ def test_pins_and_cards_have_the_colour_of_their_category(page: Page):
     pub_colour = "rgb(47, 127, 143)"
     pin = page.locator(".pin[title='Invented Pub'] .pin-face")
     card = page.locator("#results .card", has_text="Invented Pub").locator(".card-icon")
-    expect(pin).to_have_css("border-top-color", pub_colour)
-    expect(card).to_have_css("border-top-color", pub_colour)
+    expect(pin).to_have_css("background-color", pub_colour)
+    expect(card).to_have_css("background-color", pub_colour)
 
 
 def test_the_list_has_all_places_also_outside_the_screen(page: Page):

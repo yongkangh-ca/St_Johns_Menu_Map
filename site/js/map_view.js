@@ -66,7 +66,7 @@ function addPin(place) {
   });
   marker.bindPopup(() => createCard(place));
   marker.addTo(map);
-  // Without this, screen readers would say the name of the emoji
+  // Without this, screen readers would read the letter of the icon font
   marker.getElement().setAttribute("aria-label", place.name);
   markersById.set(place.id, marker);
 }
