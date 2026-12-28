@@ -1,6 +1,6 @@
 """The shapes that all readers fill in, so the web page can show every menu the same way.
 
-A menu is a list of MenuSection. Each section has dishes, or pictures of a printed menu.
+A menu is a list of MenuSection. Each section has dishes, pictures of a printed menu, or PDF files.
 Also here: small helpers that turn website text into clean names and prices.
 """
 
@@ -29,11 +29,20 @@ class Dish:
 
 
 @dataclass
+class MenuDocument:
+    """A PDF file with a menu."""
+
+    title: str
+    url: str
+
+
+@dataclass
 class MenuSection:
     name: str
     dishes: list[Dish] = field(default_factory=list)
     # Pictures of a printed menu, for restaurants that do not write their menu as text
     menu_picture_urls: list[str] = field(default_factory=list)
+    documents: list[MenuDocument] = field(default_factory=list)
     # Photos of the food in this section, when the site does not say which dish they show
     photo_urls: list[str] = field(default_factory=list)
     is_special: bool = False
@@ -49,6 +58,14 @@ def clean_text(text_with_html: str | None) -> str:
 
 def format_price(price: float) -> str:
     return f"${price:.2f}"
+
+
+def write_quarter_dollars(price_text: str) -> str:
+    """Some menus write "$18 3/4" for $18.75."""
+    cents_by_fraction = {"1/4": "25", "1/2": "50", "3/4": "75"}
+    return re.sub(
+        r"(\d+) ([13]/[24])\b", lambda found: f"{found[1]}.{cents_by_fraction[found[2]]}", price_text
+    )
 
 
 def find_prices(text: str) -> list[float]:

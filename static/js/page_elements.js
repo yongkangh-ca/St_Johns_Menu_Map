@@ -54,10 +54,6 @@ export function setUpPictureViewer() {
   });
 }
 
-export function formatDollars(price) {
-  return Number.isInteger(price) ? `$${price}` : `$${price.toFixed(2)}`;
-}
-
 export function countWithWord(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }

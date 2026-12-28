@@ -1,4 +1,4 @@
-"""Takes the pictures for README.md, with invented restaurants, dishes and drawings.
+"""Takes the pictures for README.md, with invented places, dishes and drawings.
 
     uv run python tools/take_readme_pictures.py
 
@@ -18,9 +18,9 @@ PROJECT_FOLDER = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_FOLDER))
 
 import app as website  # noqa: E402
+from menu_map.menu_sources import MENU_SOURCES_BY_ID, MenuSource  # noqa: E402
 from menu_map.menu_store import READERS  # noqa: E402
 from menu_map.menu_types import Dish, MenuSection  # noqa: E402
-from menu_map.restaurants import Restaurant  # noqa: E402
 from menu_map.serving_times import ServingTimes  # noqa: E402
 
 PICTURE_FOLDER = PROJECT_FOLDER / "docs" / "images"
@@ -58,54 +58,58 @@ PIZZA = draw(
 )
 
 
-def invent_restaurant(name: str, kind: str, address: str, latitude: float, longitude: float) -> Restaurant:
-    return Restaurant(
-        id=name.lower().replace(" ", "-"),
-        name=name,
-        kind_of_food=kind,
-        address=address,
-        latitude=latitude,
-        longitude=longitude,
-        website="https://example.com/",
-        menu_url="https://example.com/menu",
-        reader="example",
-    )
+def invent_place(name: str, group: str, cuisine: str, latitude: float, longitude: float, menu_id: str = "") -> dict:
+    return {
+        "id": name.lower().replace(" ", "-"), "name": name, "group": group, "cuisines": [cuisine],
+        "latitude": latitude, "longitude": longitude, "address": "1 Example Street",
+        "phone": "+1-709-555-0100", "openingHours": "Mo-Sa 11:00-21:00; Su off",
+        "website": "https://example.com/", "isChain": False, "menuId": menu_id,
+    }
 
 
-RESTAURANTS = [
-    invent_restaurant("Example Chowder House", "Soup, seafood", "1 Example Street", 47.5655, -52.7075),
-    invent_restaurant("Sample Fish Shop", "Fish and chips", "2 Example Street", 47.5745, -52.7235),
-    invent_restaurant("Test Kitchen Pizza", "Pizza", "3 Example Street", 47.5535, -52.7440),
-    invent_restaurant("Placeholder Cafe", "Cafe, brunch", "4 Example Street", 47.5860, -52.7050),
+PLACES = [
+    invent_place("Example Chowder House", "restaurant", "seafood", 47.5655, -52.7075, "chowder"),
+    invent_place("Sample Fish Shop", "fast-food", "fish_and_chips", 47.5745, -52.7235, "fish"),
+    invent_place("Test Kitchen Pizza", "restaurant", "pizza", 47.5535, -52.7440, "pizza"),
+    invent_place("Placeholder Cafe", "cafe", "coffee_shop", 47.5835, -52.7050),
+    invent_place("Imaginary Sushi", "restaurant", "sushi", 47.5600, -52.7280),
+    invent_place("Pretend Burgers", "fast-food", "burger", 47.5705, -52.7400),
+    invent_place("Mock Tacos", "restaurant", "mexican", 47.5630, -52.7150),
+    invent_place("Dummy Curry", "restaurant", "indian", 47.5780, -52.7330),
+    invent_place("Invented Pub", "bar", "pub", 47.5590, -52.7130),
+    invent_place("Made Up Donuts", "sweets", "donut", 47.5505, -52.7255),
+    invent_place("Fictional Noodles", "restaurant", "noodle", 47.5820, -52.7200),
 ]
 MAIN_DISHES = {
-    "example-chowder-house": [
+    "chowder": [
         Dish("Harbour chowder", "$13.50", 13.5, "Cod, potato, corn and cream", SOUP),
         Dish("Fish cakes", "$15.00", 15.0, "Three cakes with green salad", FISH),
     ],
-    "sample-fish-shop": [Dish("Fish and chips", "$16.50", 16.5, "Two pieces", FISH)],
-    "test-kitchen-pizza": [Dish("Pepperoni pizza", "$19.00", 19.0, "Twelve inches", PIZZA)],
-    "placeholder-cafe": [Dish("Tomato soup", "$9.50", 9.5, "With toast", SOUP)],
+    "fish": [Dish("Fish and chips", "$16.50", 16.5, "Two pieces", FISH)],
+    "pizza": [Dish("Pepperoni pizza", "$19.00", 19.0, "Twelve inches", PIZZA)],
+}
+MENU_SOURCES = {
+    menu_id: MenuSource(menu_id, "https://example.com/menu", "example", ()) for menu_id in MAIN_DISHES
 }
 
 
-def read_invented_menu(restaurant: Restaurant) -> list[MenuSection]:
-    # The list shows the first picture of a menu, so only the soup restaurant gets the soup
-    lunch_picture = SOUP if restaurant is RESTAURANTS[0] else ""
+def read_invented_menu(source: MenuSource) -> list[MenuSection]:
+    # The map shows the first picture of a menu, so only the soup restaurant gets the soup
+    lunch_picture = SOUP if source.id == "chowder" else ""
     lunch = MenuSection(
         name="Lunch special",
         dishes=[Dish("Soup of the Day", "$9.00", 9.0, "Served with warm bread", lunch_picture)],
         is_special=True,
         serving_times=ServingTimes(start_minute=ELEVEN_AM, end_minute=THREE_PM),
     )
-    return [lunch, MenuSection("Main dishes", MAIN_DISHES[restaurant.id])]
+    return [lunch, MenuSection("Main dishes", MAIN_DISHES[source.id])]
 
 
 def main() -> None:
     READERS["example"] = read_invented_menu
-    website.RESTAURANTS[:] = RESTAURANTS
-    website.RESTAURANTS_BY_ID.clear()
-    website.RESTAURANTS_BY_ID.update({restaurant.id: restaurant for restaurant in RESTAURANTS})
+    website.PLACES[:] = PLACES
+    MENU_SOURCES_BY_ID.clear()
+    MENU_SOURCES_BY_ID.update(MENU_SOURCES)
     # Port 0 means: any free port
     server = make_server("127.0.0.1", 0, website.app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()

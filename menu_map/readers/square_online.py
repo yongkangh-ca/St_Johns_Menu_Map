@@ -11,7 +11,7 @@ from menu_map.menu_types import (
     clean_text,
     is_special_name,
 )
-from menu_map.restaurants import Restaurant
+from menu_map.menu_sources import MenuSource
 from menu_map.web_downloader import download_json
 
 PRODUCTS_URL = (
@@ -24,8 +24,8 @@ IMAGE_WIDTH = "320"
 NAME_FOR_NO_CATEGORY = "Other"
 
 
-def read_square_online(restaurant: Restaurant) -> list[MenuSection]:
-    settings = restaurant.reader_settings
+def read_square_online(source: MenuSource) -> list[MenuSection]:
+    settings = source.reader_settings
     hidden_categories = settings.get("hidden_categories", [])
     dishes_by_category: dict[str, list[Dish]] = {}
     for product in _download_products(settings):

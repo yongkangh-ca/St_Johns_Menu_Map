@@ -1,36 +1,39 @@
-// Decides which dishes and restaurants match the search box and the filters.
-// No page elements here, so the rules can be read and tested on their own.
+// Decides which places and dishes match the search box and the filters.
+// No page elements here, so the rules can be read on their own.
 
-export function hasAnyFilter(filters) {
-  return Boolean(filters.searchText || filters.highestPrice || filters.onlyToday);
-}
+import { describeKind } from "./place_facts.js";
 
-// Returns [{ restaurant, dishes }]. `dishes` are the matching ones; it is empty when only the
-// restaurant's own name matches.
-export function findMatches(restaurants, menusById, filters) {
-  if (!hasAnyFilter(filters)) return restaurants.map((restaurant) => ({ restaurant, dishes: [] }));
-
+// Returns [{ place, dishes }]. `dishes` are the dishes that match the search; it is empty when
+// the place itself matches, or when nobody searches for a dish.
+export function findMatches(places, menusById, filters) {
   const searchWords = splitIntoWords(filters.searchText);
+  const isAboutDishes = searchWords.length > 0 || filters.onlyToday;
+  const menusWithDishesShown = new Set();
   const matches = [];
-  for (const restaurant of restaurants) {
-    const isNameMatch =
-      searchWords.length > 0 && hasAllWords(`${restaurant.name} ${restaurant.kindOfFood}`, searchWords);
-    const dishes = (menusById.get(restaurant.id)?.sections ?? [])
-      .flatMap((section) => section.dishes.map((dish) => ({ ...dish, sectionName: section.name })))
-      .filter((dish) => isDishMatch(dish, isNameMatch ? [] : searchWords, filters));
-    const hasOnlySearchText = !filters.highestPrice && !filters.onlyToday;
-    if (dishes.length > 0 || (isNameMatch && hasOnlySearchText)) {
-      // For a match by name, the whole menu matches. Listing all of it would hide the others.
-      matches.push({ restaurant, dishes: isNameMatch && hasOnlySearchText ? [] : dishes });
+  for (const place of places) {
+    if (filters.group && place.group !== filters.group) continue;
+    if (filters.onlyWithMenu && !place.menuId) continue;
+
+    const isPlaceMatch = hasAllWords(`${place.name} ${describeKind(place)} ${place.address}`, searchWords);
+    if (!isAboutDishes || (isPlaceMatch && !filters.onlyToday)) {
+      matches.push({ place, dishes: [] });
+      continue;
     }
+    const dishes = findDishes(menusById.get(place.menuId), isPlaceMatch ? [] : searchWords, filters.onlyToday);
+    if (dishes.length === 0) continue;
+    // All branches of a chain match, but the same dishes are listed only once
+    matches.push({ place, dishes: menusWithDishesShown.has(place.menuId) ? [] : dishes });
+    menusWithDishesShown.add(place.menuId);
   }
   return matches;
 }
 
-function isDishMatch(dish, searchWords, filters) {
-  if (filters.onlyToday && !dish.isToday) return false;
-  if (filters.highestPrice && !(dish.lowestPrice <= filters.highestPrice && dish.lowestPrice !== null)) return false;
-  return hasAllWords(`${dish.name} ${dish.sectionName}`, searchWords);
+function findDishes(menu, searchWords, onlyToday) {
+  return (menu?.sections ?? []).flatMap((section) =>
+    section.dishes.filter(
+      (dish) => (!onlyToday || dish.isToday) && hasAllWords(`${dish.name} ${section.name}`, searchWords),
+    ),
+  );
 }
 
 function hasAllWords(text, searchWords) {
@@ -42,7 +45,17 @@ function splitIntoWords(text) {
   return simplify(text).split(/\s+/).filter(Boolean);
 }
 
-// "Jalape\u00f1o" becomes "jalapeno", so people can search without special letters
+// Removes accents, so people can search without special letters
 function simplify(text) {
   return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// The best-looking picture for the list and the map: a dish of today if there is one
+export function findFirstPhoto(menu) {
+  for (const section of menu?.sections ?? []) {
+    if (section.photoUrls.length > 0) return section.photoUrls[0];
+    const dishWithPhoto = section.dishes.find((dish) => dish.imageUrl);
+    if (dishWithPhoto) return dishWithPhoto.imageUrl;
+  }
+  return "";
 }

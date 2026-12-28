@@ -2,29 +2,33 @@
 
 import pytest
 
-from menu_map.menu_types import MenuReadError, find_prices, is_special_name
+from menu_map.menu_sources import MENU_SOURCES, MENU_SOURCES_BY_ID, MenuSource
+from menu_map.menu_types import (
+    MenuReadError,
+    find_prices,
+    is_special_name,
+    write_quarter_dollars,
+)
 from menu_map.readers import READERS
-from menu_map.restaurants import RESTAURANTS, RESTAURANTS_BY_ID
 
 
-def read(restaurant_id: str) -> list:
-    restaurant = RESTAURANTS_BY_ID[restaurant_id]
-    return READERS[restaurant.reader](restaurant)
+def read(source_id: str) -> list:
+    source = MENU_SOURCES_BY_ID[source_id]
+    return READERS[source.reader](source)
 
 
-def test_every_restaurant_has_a_reader_and_an_id_of_its_own():
-    assert all(restaurant.reader in READERS for restaurant in RESTAURANTS)
-    assert len(RESTAURANTS_BY_ID) == len(RESTAURANTS)
+def test_every_menu_has_a_reader_and_an_id_of_its_own():
+    assert all(source.reader in READERS for source in MENU_SOURCES)
+    assert len(MENU_SOURCES_BY_ID) == len(MENU_SOURCES)
 
 
-@pytest.mark.parametrize("restaurant_id", RESTAURANTS_BY_ID)
-def test_a_redesigned_website_raises_an_error_and_never_an_empty_menu(restaurant_id, fake_internet):
+@pytest.mark.parametrize("source_id", MENU_SOURCES_BY_ID)
+def test_a_redesigned_website_raises_an_error_and_never_an_empty_menu(source_id, fake_internet):
     fake_internet["https://"] = "<html><body><h1>Our new website</h1></body></html>"
-    restaurant = RESTAURANTS_BY_ID[restaurant_id]
-    if restaurant.reader in ("menusifu", "square_online"):
+    if MENU_SOURCES_BY_ID[source_id].reader in ("menusifu", "square_online"):
         fake_internet["https://"] = {"message": "moved"}
     with pytest.raises(MenuReadError):
-        read(restaurant_id)
+        read(source_id)
 
 
 def test_menusifu_reads_prices_photos_and_lunch_hours(fake_internet):
@@ -151,7 +155,7 @@ def test_piatto_puts_the_lunch_special_first(fake_internet):
         "<h2>$19 LUNCH SPECIAL</h2><p>Any small pizza, available&nbsp; from 11:30 am to 3:00 pm</p>"
     )
     fake_internet["featured-locations"] = PIATTO_MENU
-    lunch, pizze = read("piatto-downtown")
+    lunch, pizze = read("piatto")
     assert lunch.dishes[0].price_text == "$19"
     assert lunch.serving_times.describe() == "11:30 AM to 3:00 PM"
     assert pizze.dishes[0].price_text == "$20 (for Two) / $28"
@@ -159,7 +163,7 @@ def test_piatto_puts_the_lunch_special_first(fake_internet):
 
 def test_piatto_still_works_when_the_specials_page_fails(fake_internet):
     fake_internet["featured-locations"] = PIATTO_MENU
-    assert [section.name for section in read("piatto-downtown")] == ["PIZZE"]
+    assert [section.name for section in read("piatto")] == ["PIZZE"]
 
 
 def test_pizza_house_reads_the_days_of_an_offer(fake_internet):
@@ -181,6 +185,61 @@ def test_menu_pictures_are_found_in_full_size_and_only_once(fake_internet):
         <img alt="New Menu Screen.jpg" src="https://pictures/menu.jpg/v1/fill/w_99/menu.jpg">"""
     (printed_menu,) = read("hungry-heart")
     assert printed_menu.menu_picture_urls == ["https://pictures/menu.jpg"]
+
+
+def test_dish_cards_reads_headings_photos_and_dishes(fake_internet):
+    fake_internet["cards.example"] = """
+        <h2>Starters</h2><img class="wide" data-src="/wide.jpg">
+        <div class="card"><b>Soup</b><i>$18 3/4</i><p>Hot</p><u style="background-image:url('/soup.jpg')"></u></div>
+        <div class="card"><b>Soup</b><i>$18 3/4</i></div>
+        <h2>Empty</h2>
+        <h2>Daily specials</h2><div class="card"><b>Pie</b></div>"""
+    source = MenuSource(
+        "cards", "https://cards.example/menu", "dish_cards", (),
+        reader_settings={"section_title": "h2", "section_photo": ".wide", "card": ".card",
+                         "name": "b", "price": "i", "description": "p", "image": "u"},
+    )
+    starters, specials = READERS["dish_cards"](source)
+    (soup,) = starters.dishes
+    assert (soup.price_text, soup.lowest_price, soup.description) == ("$18.75", 18.75, "Hot")
+    assert soup.image_url == "https://cards.example/soup.jpg"
+    assert starters.photo_urls == ["https://cards.example/wide.jpg"]
+    assert specials.is_special
+    assert (specials.dishes[0].name, specials.dishes[0].lowest_price) == ("Pie", None)
+
+
+def test_dish_cards_can_take_the_section_from_inside_the_card(fake_internet):
+    fake_internet["marybrowns"] = """
+        <div class="item meal-content"><div class="header-cat"><h2>Chicken</h2></div><h3>Test Box</h3></div>
+        <div class="item meal-content"><div class="header-cat"><h2>Sides</h2></div><h3>Test Fries</h3></div>"""
+    assert [(section.name, section.dishes[0].name) for section in read("mary-browns")] == [
+        ("Chicken", "Test Box"), ("Sides", "Test Fries"),
+    ]
+
+
+def test_menu_files_are_listed_once_and_without_catering(fake_internet):
+    fake_internet["dukeofduckworth"] = """
+        <a href="/files/Food_Menu_25.pdf">Download</a><a href="/files/drinks.pdf">Drinks</a>
+        <a href="/files/drinks.pdf">Drinks</a><a href="/files/catering.pdf">Catering</a>"""
+    (files,) = read("duke-of-duckworth")
+    assert [(menu_file.title, menu_file.url) for menu_file in files.documents] == [
+        ("Food Menu 25", "https://www.dukeofduckworth.com/files/Food_Menu_25.pdf"),
+        ("Drinks", "https://www.dukeofduckworth.com/files/drinks.pdf"),
+    ]
+
+
+def test_rj_pinoy_finds_the_photo_with_the_name_of_the_dish(fake_internet):
+    fake_internet["rjpinoyyum"] = """
+        <img data-src="https://pictures/Onion+Rings.jpg">
+        <div class="sqs-html-content"><p>onion rings - $8.39</p><p>With dip</p></div>"""
+    dish = read("rj-pinoy-yum")[0].dishes[0]
+    assert (dish.name, dish.price_text, dish.description) == ("Onion rings", "$8.39", "With dip")
+    assert dish.image_url.startswith("https://pictures/Onion+Rings.jpg")
+
+
+def test_quarter_dollars_become_cents():
+    assert write_quarter_dollars("$18 3/4") == "$18.75"
+    assert write_quarter_dollars("$20") == "$20"
 
 
 def test_prices_are_found_with_and_without_a_dollar_sign():

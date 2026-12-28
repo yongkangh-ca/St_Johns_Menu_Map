@@ -12,7 +12,7 @@ from menu_map.menu_types import (
     format_price,
     is_special_name,
 )
-from menu_map.restaurants import Restaurant
+from menu_map.menu_sources import MenuSource
 from menu_map.serving_times import ServingTimes
 from menu_map.web_downloader import download_json
 
@@ -23,8 +23,8 @@ MENU_URL = (
 SECONDS_PER_MINUTE = 60
 
 
-def read_menusifu(restaurant: Restaurant) -> list[MenuSection]:
-    answer = download_json(MENU_URL.format(merchant_id=restaurant.reader_settings["merchant_id"]))
+def read_menusifu(source: MenuSource) -> list[MenuSection]:
+    answer = download_json(MENU_URL.format(merchant_id=source.reader_settings["merchant_id"]))
     if "menuCategories" not in answer:
         raise MenuReadError("The restaurant's online menu is not available right now.")
 

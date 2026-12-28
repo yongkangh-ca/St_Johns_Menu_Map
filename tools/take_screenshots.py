@@ -3,7 +3,8 @@
     uv run python app.py                                    (in another window)
     uv run python tools/take_screenshots.py http://127.0.0.1:5090/ draft
 
-Saves list, menu, search and phone pictures in the given folder, and prints page errors.
+Saves pictures of the list, the map from far and near, the search, two places and the phone page
+in the given folder, and prints page errors.
 """
 
 import sys
@@ -19,7 +20,7 @@ PICTURES_WAIT_MS = 3_500
 
 def wait_for_menus(page: Page) -> None:
     # Not wait_for_function: it uses eval, which the page's safety rules (CSP) forbid
-    page.locator("#site-summary", has_text="live from").wait_for(timeout=MENUS_TIMEOUT_MS)
+    page.locator("#site-summary", has_text="read live from").wait_for(timeout=MENUS_TIMEOUT_MS)
 
 
 def main() -> None:
@@ -37,14 +38,20 @@ def main() -> None:
         page.goto(address)
         wait_for_menus(page)
         save_picture("list")
-        page.fill("#search-box", "butter chicken")
+        page.locator(".leaflet-control-zoom-out").click()
+        save_picture("far")
+        page.fill("#search-box", "poutine")
         save_picture("search")
-        page.goto(address + "#sushi-island-water-street")
+        page.goto(address + "#rj-pinoy-yum")
         save_picture("menu")
-        page.goto(address + "#yellowbelly")
-        save_picture("printed-menu")
+        page.locator(".back-button").click()
+        page.fill("#search-box", "")
+        page.goto(address + "#erins-pub")
+        save_picture("no-menu")
+        page.locator(".leaflet-control-zoom-in").click()
+        save_picture("near")
         page.set_viewport_size(PHONE_SIZE)
-        page.goto(address + "#green-mango")
+        page.goto(address)
         save_picture("phone")
         browser.close()
 

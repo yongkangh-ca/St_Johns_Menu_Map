@@ -1,72 +1,72 @@
-// The list on the left: all restaurants, or the ones that match the search, with their dishes.
+// The list on the left: the places in this part of the map, or everything that matches the
+// search, with the dishes that match.
 
-import { hasAnyFilter } from "./dish_search.js";
-import { createElement, formatDollars } from "./page_elements.js";
+import { findFirstPhoto } from "./dish_search.js";
+import { createElement } from "./page_elements.js";
+import { describeKind, findIcon } from "./place_facts.js";
 
-const MOST_DISHES_SHOWN_PER_RESTAURANT = 6;
+const MOST_DISHES_SHOWN_PER_PLACE = 6;
 
-// openRestaurant(restaurantId, dishName) opens a menu, and scrolls to the dish if there is one
-export function showList({ matches, menusById, errorsById, filters, openRestaurant }) {
+// openPlace(placeId, dishName) opens a place, and scrolls to the dish if there is one
+export function showList({ matches, menusById, errorsById, emptyText, openPlace }) {
   const results = document.getElementById("results");
   if (matches.length === 0) {
-    results.replaceChildren(
-      createElement("p", { className: "empty-note", text: "Nothing matches. Try another word or a higher price." }),
-    );
+    results.replaceChildren(createElement("p", { className: "empty-note", text: emptyText }));
     return;
   }
   results.replaceChildren(
-    ...matches.map(({ restaurant, dishes }) =>
-      createCard(restaurant, menusById.get(restaurant.id), errorsById.get(restaurant.id), dishes, filters, openRestaurant),
+    ...matches.map(({ place, dishes }) =>
+      createCard(place, menusById.get(place.menuId), errorsById.has(place.menuId), dishes, openPlace),
     ),
   );
 }
 
-function createCard(restaurant, menu, errorText, matchingDishes, filters, openRestaurant) {
-  const photoAddress = menu && findFirstPhoto(menu);
-  const photo = photoAddress
-    ? createElement("img", { src: photoAddress, alt: "", loading: "lazy", referrerpolicy: "no-referrer" })
-    : createElement("span", { className: "no-photo", text: restaurant.name[0] });
-  photo.addEventListener("error", () => photo.remove());
-
+function createCard(place, menu, hasError, matchingDishes, openPlace) {
   const heading = createElement(
     "button",
-    { type: "button", className: "card-main", onclick: () => openRestaurant(restaurant.id) },
+    { type: "button", className: "card-main", onclick: () => openPlace(place.id) },
     [
-      createElement("span", { className: "card-photo" }, [photo]),
+      createCardPicture(place, menu),
       createElement("span", { className: "card-text" }, [
-        createElement("strong", { text: restaurant.name }),
-        createElement("span", { className: "quiet", text: `${restaurant.kindOfFood}, ${restaurant.address}` }),
-        createElement("span", { className: errorText ? "card-status is-error" : "card-status", text: describeStatus(menu, errorText) }),
+        createElement("strong", { text: place.name }),
+        createElement("span", { className: "quiet", text: [describeKind(place), place.address].filter(Boolean).join(", ") }),
+        place.menuId && createElement("span", { className: "card-status", text: describeMenu(menu, hasError) }),
       ]),
-      menu?.typicalPrice &&
-        createElement("span", { className: "card-price", title: "Middle price of a meal-sized dish" }, [
-          createElement("strong", { text: formatDollars(Math.round(menu.typicalPrice)) }),
-          createElement("span", { className: "quiet", text: "typical" }),
-        ]),
     ],
   );
   return createElement("article", { className: "card" }, [
     heading,
-    hasAnyFilter(filters) && matchingDishes.length > 0 && createDishLines(restaurant, matchingDishes, openRestaurant),
+    matchingDishes.length > 0 && createDishLines(place, matchingDishes, openPlace),
   ]);
 }
 
-function describeStatus(menu, errorText) {
-  if (errorText) return errorText;
+function createCardPicture(place, menu) {
+  const frame = createElement("span", { className: "card-photo", text: findIcon(place) });
+  const photoAddress = findFirstPhoto(menu) || menu?.sections[0]?.menuPictureUrls[0];
+  if (photoAddress) {
+    const photo = createElement("img", { src: photoAddress, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    photo.addEventListener("error", () => { frame.textContent = findIcon(place); });
+    frame.replaceChildren(photo);
+  }
+  return frame;
+}
+
+function describeMenu(menu, hasError) {
+  if (hasError) return "Menu not available right now";
   if (!menu) return "Reading the menu...";
   const dishes = menu.sections.flatMap((section) => section.dishes);
-  if (dishes.length === 0) return "Menu as pictures";
+  if (dishes.length === 0) return menu.sections[0].documents.length > 0 ? "Menu as PDF" : "Menu as pictures";
   const todayCount = dishes.filter((dish) => dish.isToday).length;
-  const total = `${dishes.length} dishes`;
+  const total = `Menu with ${dishes.length} dishes`;
   return todayCount ? `${total}, ${todayCount} on special or lunch today` : total;
 }
 
-function createDishLines(restaurant, dishes, openRestaurant) {
-  const lines = dishes.slice(0, MOST_DISHES_SHOWN_PER_RESTAURANT).map((dish) =>
+function createDishLines(place, dishes, openPlace) {
+  const lines = dishes.slice(0, MOST_DISHES_SHOWN_PER_PLACE).map((dish) =>
     createElement("li", {}, [
       createElement(
         "button",
-        { type: "button", className: "dish-line", onclick: () => openRestaurant(restaurant.id, dish.name) },
+        { type: "button", className: "dish-line", onclick: () => openPlace(place.id, dish.name) },
         [createElement("span", { text: dish.name }), createElement("span", { className: "price", text: dish.priceText })],
       ),
     ]),
@@ -76,13 +76,4 @@ function createDishLines(restaurant, dishes, openRestaurant) {
     lines.push(createElement("li", { className: "quiet more-note", text: `and ${hiddenCount} more on this menu` }));
   }
   return createElement("ul", { className: "dish-lines" }, lines);
-}
-
-function findFirstPhoto(menu) {
-  for (const section of menu.sections) {
-    if (section.photoUrls.length > 0) return section.photoUrls[0];
-    const dishWithPhoto = section.dishes.find((dish) => dish.imageUrl);
-    if (dishWithPhoto) return dishWithPhoto.imageUrl;
-  }
-  return menu.sections[0]?.menuPictureUrls[0];
 }

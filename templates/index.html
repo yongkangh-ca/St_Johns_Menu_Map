@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>St. John's Menu Map</title>
-  <meta name="description" content="Live menus, prices and photos of well-known, fairly priced restaurants in St. John's, Newfoundland.">
+  <meta name="description" content="All places to eat and drink around St. John's, Newfoundland, on one map, with live menus and photos.">
   <link rel="icon" href="{{ url_for('static', filename='images/icon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
@@ -15,28 +15,30 @@
     <section id="list-view">
       <header class="site-header">
         <h1>St. John's Menu Map</h1>
-        <p id="site-summary">Reading today's menus from the restaurants.</p>
+        <p id="site-summary">Loading the places.</p>
       </header>
       <div class="filters">
-        <label class="search-label" for="search-box">Find a dish or a restaurant</label>
-        <input id="search-box" type="search" placeholder="pad thai, fish and chips, sushi" autocomplete="off">
+        <label class="search-label" for="search-box">Find a place, a kind of food or a dish</label>
+        <input id="search-box" type="search" placeholder="poutine, sushi, Duckworth Street" autocomplete="off">
         <div class="filter-row">
-          <label for="price-filter">Price of a dish</label>
-          <select id="price-filter">
-            <option value="">Any price</option>
-            <option value="10">Up to $10</option>
-            <option value="15">Up to $15</option>
-            <option value="20">Up to $20</option>
-            <option value="25">Up to $25</option>
+          <select id="group-filter" aria-label="Kind of place">
+            <option value="">All places</option>
+            <option value="restaurant">Restaurants</option>
+            <option value="fast-food">Fast food</option>
+            <option value="cafe">Cafes</option>
+            <option value="sweets">Bakeries and sweets</option>
+            <option value="bar">Pubs and bars</option>
           </select>
-          <label class="check-label"><input id="today-filter" type="checkbox"> Today's specials and lunch</label>
+          <label class="check-label"><input id="menu-filter" type="checkbox"> With a menu</label>
+          <label class="check-label"><input id="today-filter" type="checkbox"> Specials and lunch today</label>
         </div>
       </div>
+      <p id="list-title"></p>
       <div id="results"></div>
     </section>
     <section id="menu-view" hidden></section>
   </main>
-  <div id="map" role="application" aria-label="Map of the restaurants"></div>
+  <div id="map" role="application" aria-label="Map of the places"></div>
 
   <dialog id="picture-viewer" aria-label="Larger picture">
     <button id="close-picture" type="button">Close</button>

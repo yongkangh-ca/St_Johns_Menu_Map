@@ -4,6 +4,17 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 15:06 · Show all places to eat, not only 12 restaurants
+
+- **What:** The map now has 377 places from OpenStreetMap (`menu_map/places.json`, made by
+  `tools/update_places.py`), and 36 live menus instead of 12 (`menu_map/menu_sources.py`, used by
+  57 places). New readers: `dish_cards.py` for pages with a box for each dish, and
+  `menu_documents.py` for PDF files. Pins show food photos or small pictures of the kind of food.
+- **Why:** The user said 12 restaurants are far too few, prices do not matter, and as many places as
+  possible should be visible. So the price filter and the price tags on the map are gone. Most
+  places have no menu: their websites have none, or block programs, and we do not work around that.
+  Several addresses in OpenStreetMap now belong to gambling sites. `tools/place_fixes.py` removes them.
+
 ### 2026-12-28 14:33 · Add the first version of St. John's Menu Map
 
 - **What:** A Flask website with a map of 12 restaurants and their live menus, prices and photos.

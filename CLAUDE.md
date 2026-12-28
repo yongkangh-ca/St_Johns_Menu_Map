@@ -6,7 +6,9 @@
   `tests/test_*.py`. They must not use the internet: use `fake_internet` or `fake_reader`
   from `tests/conftest.py`.
 - After a change to a reader, also run `uv run python tools/check_live_menus.py` (live check).
-  Add a restaurant's id to see all its dishes.
+  Add a menu's id to see all its dishes.
+- `menu_map/places.json` is made by `tools/update_places.py`. Correct it in `tools/place_fixes.py`.
+- README pictures come from `tools/take_readme_pictures.py`: invented places only.
 - After a change to the page, look at it with `tools/take_screenshots.py`.
 - A reader must raise `MenuReadError` when it finds no dishes, never return an empty list.
 - The page has a strict Content-Security-Policy. Playwright's `wait_for_function` breaks on it.

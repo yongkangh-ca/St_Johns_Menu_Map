@@ -5,24 +5,20 @@ menu we read, clearly marked as old.
 """
 
 import logging
-import statistics
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 
+from menu_map.menu_sources import MenuSource
 from menu_map.menu_types import Dish, MenuReadError, MenuSection, is_dish_of_the_day
 from menu_map.readers import READERS
-from menu_map.restaurants import Restaurant
 from menu_map.serving_times import now_in_newfoundland
 
 MENU_IS_FRESH_SECONDS = 30 * 60
 # Even the "Read again" button cannot ask a restaurant's website more often than this
 SHORTEST_WAIT_SECONDS = 60
-
-# Drinks, sauces and party trays would pull the "typical price" away from a normal meal
-MEAL_PRICE_RANGE = (8.0, 45.0)
 
 log = logging.getLogger(__name__)
 
@@ -42,61 +38,61 @@ class MenuStore:
         self._locks: dict[str, threading.Lock] = {}
         self._locks_guard = threading.Lock()
 
-    def get_menu(self, restaurant: Restaurant, wants_new: bool = False) -> dict:
+    def get_menu(self, source: MenuSource, wants_new: bool = False) -> dict:
         """Return the menu as plain data for the web page. Raises MenuReadError if there is none."""
-        # One lock for each restaurant: ten visitors at once still cause only one download
-        with self._lock_for(restaurant.id):
-            saved = self._saved_menus.get(restaurant.id)
+        # One lock for each menu: ten visitors at once still cause only one download
+        with self._lock_for(source.id):
+            saved = self._saved_menus.get(source.id)
             longest_age = SHORTEST_WAIT_SECONDS if wants_new else MENU_IS_FRESH_SECONDS
             if saved and self._clock() - saved.age_clock < longest_age:
-                return _describe_menu(restaurant, saved, is_old=False)
+                return _describe_menu(source, saved, is_old=False)
             try:
-                saved = self._read_menu(restaurant)
+                saved = self._read_menu(source)
             except MenuReadError as error:
                 if saved is None:
                     raise
-                log.warning("Showing an old menu for %s: %s", restaurant.id, error)
-                return _describe_menu(restaurant, saved, is_old=True)
-            return _describe_menu(restaurant, saved, is_old=False)
+                log.warning("Showing an old menu for %s: %s", source.id, error)
+                return _describe_menu(source, saved, is_old=True)
+            return _describe_menu(source, saved, is_old=False)
 
-    def _read_menu(self, restaurant: Restaurant) -> SavedMenu:
-        last_failure = self._last_failures.get(restaurant.id)
+    def _read_menu(self, source: MenuSource) -> SavedMenu:
+        last_failure = self._last_failures.get(source.id)
         if last_failure is not None and self._clock() - last_failure < SHORTEST_WAIT_SECONDS:
             raise MenuReadError("The restaurant's website did not answer. Try again in a minute.")
         try:
-            sections = READERS[restaurant.reader](restaurant)
+            sections = READERS[source.reader](source)
             if not sections:
                 raise MenuReadError("The restaurant's online menu is empty right now.")
         except MenuReadError:
-            self._last_failures[restaurant.id] = self._clock()
+            self._last_failures[source.id] = self._clock()
             raise
         except Exception as error:
             # A redesigned website can break a reader in any way. One broken reader must not
             # break the page, but the log needs the details.
-            log.exception("The reader for %s failed", restaurant.id)
-            self._last_failures[restaurant.id] = self._clock()
+            log.exception("The reader for %s failed", source.id)
+            self._last_failures[source.id] = self._clock()
             raise MenuReadError("The restaurant's menu changed, and we cannot read it.") from error
         saved = SavedMenu(sections, now_in_newfoundland(), self._clock())
-        self._saved_menus[restaurant.id] = saved
+        self._saved_menus[source.id] = saved
         return saved
 
-    def _lock_for(self, restaurant_id: str) -> threading.Lock:
+    def _lock_for(self, source_id: str) -> threading.Lock:
         with self._locks_guard:
-            return self._locks.setdefault(restaurant_id, threading.Lock())
+            return self._locks.setdefault(source_id, threading.Lock())
 
 
-def _describe_menu(restaurant: Restaurant, saved: SavedMenu, is_old: bool) -> dict:
+def _describe_menu(source: MenuSource, saved: SavedMenu, is_old: bool) -> dict:
     # "Served now" is worked out for every visit: a saved menu gets older, lunch ends
     now = now_in_newfoundland()
-    all_dishes = [dish for section in saved.sections for dish in section.dishes]
     sections = [_describe_section(section, now) for section in saved.sections]
     # What is special today comes first. sort() keeps the restaurant's own order for the rest.
     sections.sort(key=lambda section: not section["isToday"])
     return {
-        "restaurantId": restaurant.id,
+        "menuId": source.id,
+        "menuUrl": source.menu_url,
+        "note": source.note,
         "readAt": saved.read_at.isoformat(),
         "isOld": is_old,
-        "typicalPrice": find_typical_price(all_dishes),
         "sections": sections,
     }
 
@@ -113,6 +109,7 @@ def _describe_section(section: MenuSection, now: datetime) -> dict:
         "servedWhen": times.describe() if times else "",
         "isServedNow": times.includes(now) if times else True,
         "menuPictureUrls": section.menu_picture_urls,
+        "documents": [asdict(document) for document in section.documents],
         "photoUrls": section.photo_urls,
         "dishes": [
             _describe_dish(dish, is_today=is_today or is_dish_of_the_day(dish))
@@ -132,13 +129,3 @@ def _describe_dish(dish: Dish, is_today: bool) -> dict:
         "isToday": is_today and not dish.is_sold_out,
     }
 
-
-def find_typical_price(dishes: list[Dish]) -> float | None:
-    """The middle price of the dishes that cost as much as a meal."""
-    lowest, highest = MEAL_PRICE_RANGE
-    meal_prices = [
-        dish.lowest_price
-        for dish in dishes
-        if dish.lowest_price and lowest <= dish.lowest_price <= highest
-    ]
-    return round(statistics.median(meal_prices), 2) if meal_prices else None

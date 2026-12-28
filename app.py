@@ -1,8 +1,8 @@
 """The web server of St. John's Menu Map. Start reading here.
 
 It sends the page (templates/index.html), and answers the page's questions with JSON:
-  /api/restaurants              all restaurants, without menus
-  /api/restaurants/<id>/menu    one menu, read live from the restaurant's website
+  /api/places        all places on the map, without menus
+  /api/menus/<id>    one menu, read live from the restaurant's website
 
 On this computer: `uv run python app.py`. On Render, gunicorn starts `app` (see render.yaml).
 """
@@ -14,9 +14,10 @@ import webbrowser
 
 from flask import Flask, jsonify, render_template, request
 
+from menu_map.menu_sources import MENU_SOURCES_BY_ID
 from menu_map.menu_store import MenuStore
 from menu_map.menu_types import MenuReadError
-from menu_map.restaurants import RESTAURANTS, RESTAURANTS_BY_ID, Restaurant
+from menu_map.place_list import load_places
 
 LOCAL_PORT = 5090  # Flight Price Finder already uses 5085
 SECONDS_UNTIL_BROWSER_OPENS = 1
@@ -32,6 +33,7 @@ logging.basicConfig(level=logging.INFO)
 
 app = Flask(__name__)
 menu_store = MenuStore()
+PLACES = load_places()
 
 
 @app.get("/")
@@ -39,22 +41,22 @@ def show_page():
     return render_template("index.html")
 
 
-@app.get("/api/restaurants")
-def list_restaurants():
-    return jsonify([_describe_restaurant(restaurant) for restaurant in RESTAURANTS])
+@app.get("/api/places")
+def list_places():
+    return jsonify(PLACES)
 
 
-@app.get("/api/restaurants/<restaurant_id>/menu")
-def get_menu(restaurant_id: str):
-    restaurant = RESTAURANTS_BY_ID.get(restaurant_id)
-    if restaurant is None:
-        return jsonify(error="There is no restaurant with this name."), 404
+@app.get("/api/menus/<menu_id>")
+def get_menu(menu_id: str):
+    source = MENU_SOURCES_BY_ID.get(menu_id)
+    if source is None:
+        return jsonify(error="There is no menu with this name."), 404
     wants_new = request.args.get("again") == "yes"
     try:
-        return jsonify(menu_store.get_menu(restaurant, wants_new))
+        return jsonify(menu_store.get_menu(source, wants_new))
     except MenuReadError as error:
         # 502 means: the website behind us failed, not we
-        return jsonify(error=str(error)), 502
+        return jsonify(error=str(error), menuUrl=source.menu_url), 502
 
 
 @app.get("/health")
@@ -70,20 +72,6 @@ def add_safety_headers(response):
     # OpenStreetMap refuses map pictures to pages that hide their address completely
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
-
-
-def _describe_restaurant(restaurant: Restaurant) -> dict:
-    return {
-        "id": restaurant.id,
-        "name": restaurant.name,
-        "kindOfFood": restaurant.kind_of_food,
-        "address": restaurant.address,
-        "latitude": restaurant.latitude,
-        "longitude": restaurant.longitude,
-        "website": restaurant.website,
-        "menuUrl": restaurant.menu_url,
-        "note": restaurant.note,
-    }
 
 
 if __name__ == "__main__":

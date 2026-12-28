@@ -1,11 +1,11 @@
-// Asks our own server (app.py) for restaurants and menus.
+// Asks our own server (app.py) for places and menus.
 
-export async function loadRestaurants() {
-  return askServer("/api/restaurants");
+export async function loadPlaces() {
+  return askServer("/api/places");
 }
 
-export async function loadMenu(restaurantId, { again = false } = {}) {
-  return askServer(`/api/restaurants/${restaurantId}/menu${again ? "?again=yes" : ""}`);
+export async function loadMenu(menuId, { again = false } = {}) {
+  return askServer(`/api/menus/${menuId}${again ? "?again=yes" : ""}`);
 }
 
 async function askServer(address) {
@@ -17,6 +17,10 @@ async function askServer(address) {
   }
   // When the server is starting or broken, the answer is a web page and not JSON
   const answer = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(answer.error || "The Menu Map server has a problem. Try again in a minute.");
+  if (!response.ok) {
+    const error = new Error(answer.error || "The Menu Map server has a problem. Try again in a minute.");
+    error.menuUrl = answer.menuUrl;
+    throw error;
+  }
   return answer;
 }

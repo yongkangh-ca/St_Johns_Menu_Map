@@ -1,14 +1,15 @@
-// One restaurant's full menu: sections, dishes, prices and photos.
+// One place: its address and hours, and its full menu if we can read it.
 
 import { countWithWord, createElement, createExternalLink, createPictureButton } from "./page_elements.js";
+import { describeKind, describeOpeningHours } from "./place_facts.js";
 
 const MILLISECONDS_PER_MINUTE = 60 * 1000;
 
-export function showMenu({ restaurant, menu, errorText, isReading, closeMenu, readAgain }) {
+export function showPlace({ place, menu, menuError, isReading, closePlace, readAgain }) {
   const view = document.getElementById("menu-view");
   view.replaceChildren(
-    createHeader(restaurant, menu, isReading, closeMenu, readAgain),
-    ...createBody(menu, errorText, restaurant),
+    createHeader(place, menu, closePlace),
+    ...(place.menuId ? createMenu(menu, menuError, isReading, readAgain) : [createNoMenuNote(place)]),
   );
 }
 
@@ -20,22 +21,52 @@ export function scrollToDish(dishName) {
   row.classList.add("is-found");
 }
 
-function createHeader(restaurant, menu, isReading, closeMenu, readAgain) {
-  const position = `${restaurant.latitude},${restaurant.longitude}`;
+function createHeader(place, menu, closePlace) {
+  const position = `${place.latitude},${place.longitude}`;
   return createElement("header", { className: "menu-header" }, [
-    createElement("button", { type: "button", className: "back-button", text: "\u2190 All restaurants", onclick: closeMenu }),
-    createElement("h2", { text: restaurant.name }),
-    createElement("p", { className: "quiet", text: `${restaurant.kindOfFood}, ${restaurant.address}` }),
+    createElement("button", { type: "button", className: "back-button", text: "\u2190 All places", onclick: closePlace }),
+    createElement("h2", { text: place.name }),
+    createElement("p", { className: "quiet", text: [describeKind(place), place.address].filter(Boolean).join(", ") }),
+    ...describeOpeningHours(place.openingHours).map((line) => createElement("p", { className: "quiet", text: line })),
     createElement("p", { className: "menu-links" }, [
-      createExternalLink("Website", restaurant.website),
-      createExternalLink("Menu source", restaurant.menuUrl),
+      place.website && createExternalLink("Website", place.website),
+      menu && createExternalLink("Menu source", menu.menuUrl),
       createExternalLink("Directions", `https://www.google.com/maps/dir/?api=1&destination=${position}`),
+      place.phone && createElement("a", { text: place.phone, href: `tel:${place.phone.replace(/[^+\d]/g, "")}` }),
     ]),
-    createElement("div", { className: "freshness" }, [
-      createElement("span", { className: menu?.isOld ? "is-error" : "quiet", text: describeFreshness(menu, isReading) }),
-      createElement("button", { type: "button", id: "read-again", text: "Read again", onclick: readAgain, ...(isReading && { disabled: "" }) }),
-    ]),
-    restaurant.note && createElement("p", { className: "quiet", text: restaurant.note }),
+  ]);
+}
+
+function createNoMenuNote(place) {
+  const search = `${place.name} ${place.address} St. John's NL menu`;
+  return createElement("p", { className: "empty-note" }, [
+    "We cannot read a menu for this place. ",
+    createExternalLink("Search the web for its menu", `https://www.google.com/search?q=${encodeURIComponent(search)}`),
+    ".",
+  ]);
+}
+
+function createMenu(menu, menuError, isReading, readAgain) {
+  const freshness = createElement("div", { className: "freshness" }, [
+    createElement("span", { className: menu?.isOld ? "is-error" : "quiet", text: describeFreshness(menu, isReading) }),
+    createElement("button", { type: "button", id: "read-again", text: "Read again", onclick: readAgain, ...(isReading && { disabled: "" }) }),
+  ]);
+  if (menuError) return [freshness, createErrorNote(menuError)];
+  if (!menu) return [freshness];
+  const sectionBoxes = menu.sections.map(createSection);
+  return [
+    freshness,
+    menu.note && createElement("p", { className: "quiet menu-note", text: menu.note }),
+    createSectionLinks(menu.sections, sectionBoxes),
+    ...sectionBoxes,
+  ].filter(Boolean);
+}
+
+// The menu page may still open for the visitor, even when our server cannot read it
+function createErrorNote(menuError) {
+  return createElement("p", { className: "empty-note" }, [
+    `${menuError.message} `,
+    menuError.menuUrl && createExternalLink("Open the menu page", menuError.menuUrl),
   ]);
 }
 
@@ -48,23 +79,8 @@ function describeFreshness(menu, isReading) {
   return `Read from the restaurant's website ${age}`;
 }
 
-function createBody(menu, errorText, restaurant) {
-  if (errorText) {
-    return [
-      createElement("p", { className: "empty-note" }, [
-        `${errorText} You can also open `,
-        createExternalLink("the menu on their website", restaurant.menuUrl),
-        ".",
-      ]),
-    ];
-  }
-  if (!menu) return [];
-  const sectionBoxes = menu.sections.map(createSection);
-  return [createSectionLinks(menu.sections, sectionBoxes), ...sectionBoxes];
-}
-
 function createSectionLinks(sections, sectionBoxes) {
-  if (sections.length < 2) return "";
+  if (sections.length < 2) return null;
   return createElement(
     "nav",
     { className: "section-links", "aria-label": "Parts of the menu" },
@@ -93,6 +109,10 @@ function createSection(section) {
         section.photoUrls.map((address) => createPictureButton(address, "Food photo from the restaurant's website", "strip-photo")),
       ),
     ...section.menuPictureUrls.map((address) => createPictureButton(address, "The restaurant's printed menu", "menu-picture")),
+    section.documents.length > 0 &&
+      createElement("ul", { className: "documents" }, section.documents.map((menuFile) =>
+        createElement("li", {}, [createExternalLink(`${menuFile.title} (PDF)`, menuFile.url)]),
+      )),
     section.dishes.length > 0 && createElement("ul", { className: "dishes" }, section.dishes.map(createDish)),
   ]);
 }
@@ -102,8 +122,8 @@ function createDish(dish) {
     createElement("div", { className: "dish-text" }, [
       createElement("strong", { text: dish.name }),
       dish.description && createElement("p", { className: "quiet", text: dish.description }),
-      createElement("p", { className: "price" }, [
-        dish.priceText || "Price depends on your choice",
+      (dish.priceText || dish.isSoldOut) && createElement("p", { className: "price" }, [
+        dish.priceText,
         dish.isSoldOut && createElement("span", { className: "badge is-closed", text: "Sold out" }),
       ]),
     ]),

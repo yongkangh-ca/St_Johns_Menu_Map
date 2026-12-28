@@ -6,6 +6,7 @@ empty menu.
 """
 
 import re
+from urllib.parse import unquote_plus
 
 from bs4 import BeautifulSoup, Tag
 
@@ -18,7 +19,7 @@ from menu_map.menu_types import (
     format_price,
     is_special_name,
 )
-from menu_map.restaurants import Restaurant
+from menu_map.menu_sources import MenuSource
 from menu_map.serving_times import read_days_from_text, read_hours_from_text
 from menu_map.web_downloader import download_text
 
@@ -26,9 +27,9 @@ from menu_map.web_downloader import download_text
 SMALL_SQUARESPACE_PICTURE = "?format=500w"
 
 
-def read_sprout(restaurant: Restaurant) -> list[MenuSection]:
+def read_sprout(source: MenuSource) -> list[MenuSection]:
     """<h2> is a section, <h4> a dish. The next <p> has the price, then the description."""
-    page = _download_page(restaurant.menu_url)
+    page = _download_page(source.menu_url)
     sections: list[MenuSection] = []
     for heading in page.find_all(["h2", "h4"]):
         name = clean_text(heading.get_text(" "))
@@ -69,13 +70,13 @@ def _write_sprout_price(price_line: str) -> str:
     return with_full_words.replace(" |", ",")
 
 
-def read_ches(restaurant: Restaurant) -> list[MenuSection]:
+def read_ches(source: MenuSource) -> list[MenuSection]:
     """Reads the lines of the page from top to bottom.
 
     <h1> is a section and <h4> a kind of dish. A price is on the dish's own line
     ("Small Rings - $5.99"), or alone on a line below the dish's <h4> name.
     """
-    page = _download_page(restaurant.menu_url)
+    page = _download_page(source.menu_url)
     sections: list[MenuSection] = []
     dish_heading = ""
     plain_lines: list[str] = []
@@ -118,9 +119,73 @@ def _find_ches_photos(page: BeautifulSoup) -> list[str]:
     return [address + SMALL_SQUARESPACE_PICTURE for address in dict.fromkeys(photos)]
 
 
-def read_bigs(restaurant: Restaurant) -> list[MenuSection]:
+# The parts of RJ Pinoy Yum's menu, each on a page of its own
+RJ_PINOY_PAGES = {
+    "Appetizers": "appetizer-menu",
+    "Steam buns": "steam-buns-menu",
+    "Soups": "soups-menu",
+    "Pinoy combos": "combos-menu",
+    "Filipino noodles": "filipino-noodles-menu",
+    "Beef": "beef-dishes-menu",
+    "Chicken": "chicken-dishes-menu",
+    "Pork": "pork-dishes-menu",
+    "Seafood": "seafood-dishes-menu",
+    "Vegetables": "vegetable-dishes-menu",
+    "Rice": "rice-menu",
+    "To share": "pinoy-salo-salo-menu",
+    "Kids": "kids-meal-menu",
+    "Desserts": "desserts-menu",
+    "Milkshakes": "milkshakes-menu",
+}
+
+
+def read_rj_pinoy(source: MenuSource) -> list[MenuSection]:
+    sections = []
+    for name, page_name in RJ_PINOY_PAGES.items():
+        try:
+            page = _download_page(source.menu_url.replace("/menu", f"/{page_name}"))
+        except MenuReadError:
+            # One missing page must not hide all the others
+            continue
+        sections.append(MenuSection(name=name, dishes=_read_rj_pinoy_page(page)))
+    return _keep_filled_sections(sections)
+
+
+def _read_rj_pinoy_page(page: BeautifulSoup) -> list[Dish]:
+    """A line "Onion rings - $8.39" is a dish, and the line below it is its description.
+
+    A photo's file name is the name of its dish: "Onion+Rings.jpg".
+    """
+    photos = {}
+    for image in page.find_all("img", attrs={"data-src": True}):
+        file_name = unquote_plus(image["data-src"].rsplit("/", 1)[-1]).rsplit(".", 1)[0]
+        photos[_letters_only(file_name)] = image["data-src"] + SMALL_SQUARESPACE_PICTURE
+    dishes: list[Dish] = []
+    for line in page.select(".sqs-html-content > *"):
+        text = clean_text(line.get_text(""))
+        found = re.fullmatch(r"(.+?)[\s\u2013\u2014-]*(\$\d.*)", text)
+        if found:
+            name, price_text = found.groups()
+            dishes.append(
+                Dish(
+                    name=name[:1].upper() + name[1:],
+                    price_text=price_text,
+                    lowest_price=min(find_prices(price_text)),
+                    image_url=photos.get(_letters_only(name), ""),
+                )
+            )
+        elif dishes and not dishes[-1].description:
+            dishes[-1].description = text
+    return dishes
+
+
+def _letters_only(text: str) -> str:
+    return re.sub(r"[^a-z]", "", text.lower())
+
+
+def read_bigs(source: MenuSource) -> list[MenuSection]:
     """Each section is a <ul class="dishcat">. Links like "#burgers" hold the section names."""
-    page = _download_page(restaurant.menu_url)
+    page = _download_page(source.menu_url)
     sections = []
     for dish_list in page.select("ul.dishcat"):
         section_id = dish_list["id"]
@@ -142,9 +207,9 @@ def read_bigs(restaurant: Restaurant) -> list[MenuSection]:
     return _keep_filled_sections(sections)
 
 
-def read_piatto(restaurant: Restaurant) -> list[MenuSection]:
+def read_piatto(source: MenuSource) -> list[MenuSection]:
     """The lunch special is on a page of its own, so this reads two pages."""
-    page = _download_page(restaurant.menu_url)
+    page = _download_page(source.menu_url)
     sections = []
     for section_box in page.select(".menu-section"):
         name = _text_of(section_box, ".menu-section-title")
@@ -163,7 +228,7 @@ def read_piatto(restaurant: Restaurant) -> list[MenuSection]:
         sections.append(MenuSection(name=name, dishes=dishes, is_special=is_special_name(name)))
     sections = _keep_filled_sections(sections)
     try:
-        lunch_special = _read_piatto_lunch_special(restaurant.reader_settings["specials_url"])
+        lunch_special = _read_piatto_lunch_special(source.reader_settings["specials_url"])
     except MenuReadError:
         # The full menu is still useful without the special
         lunch_special = None
@@ -191,9 +256,9 @@ def _read_piatto_lunch_special(specials_url: str) -> MenuSection | None:
     )
 
 
-def read_pizza_house(restaurant: Restaurant) -> list[MenuSection]:
+def read_pizza_house(source: MenuSource) -> list[MenuSection]:
     """The page of specials. A title like "(MONDAY TO WEDNESDAY)" tells the days."""
-    page = _download_page(restaurant.menu_url)
+    page = _download_page(source.menu_url)
     sections = []
     for menu_box in page.select(".erm_menu"):
         name = _text_of(menu_box, ".erm_title")

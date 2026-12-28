@@ -35,7 +35,7 @@ def fake_internet(monkeypatch) -> dict[str, str | dict]:
 
 @pytest.fixture
 def fake_reader(monkeypatch) -> Callable:
-    """Replace the reader of every restaurant with one function."""
+    """Replace the reader of every menu with one function."""
     from menu_map import menu_store
 
     def use_reader(reader: Callable) -> None:
