@@ -12,6 +12,12 @@ from tools.hidden_browser import open_browser_page
 # Pins stand on whole pixels
 ROUNDING_DEGREES = 0.002
 MAP_MOVE_MS = 400
+SCROLL_MS = 60
+# Two or three loads, so far from all of the more than 450 rows
+MOST_ROWS_AT_THE_START = 80
+# The two branches of the invented chain share one row
+EXAMPLE_ROWS = len(EXAMPLE_PLACES) - 1
+CHAIN = "Pretend Subs"
 CHOWDER_HOUSE = "Example Chowder House"
 
 
@@ -36,6 +42,8 @@ def test_the_real_places_are_all_on_the_map(empty_page: Page):
     real_places = read_places()
     expect(empty_page.locator("#list-title")).to_have_text(f"{len(real_places)} places")
     expect(empty_page.locator(".pin")).to_have_count(len(real_places))
+    # The pins appear in groups, and none may stay behind
+    expect(empty_page.locator(".pin.is-waiting")).to_have_count(0)
 
 
 def test_a_clear_message_when_the_places_do_not_load(empty_page: Page):
@@ -60,9 +68,47 @@ def test_pins_and_cards_have_the_colour_of_their_category(page: Page):
 
 
 def test_the_list_has_all_places_also_outside_the_screen(page: Page):
-    expect(page.locator("#results .card")).to_have_count(len(EXAMPLE_PLACES))
+    expect(page.locator("#results .card")).to_have_count(EXAMPLE_ROWS)
     page.click(".leaflet-control-zoom-in")
-    expect(page.locator("#results .card")).to_have_count(len(EXAMPLE_PLACES))
+    expect(page.locator("#results .card")).to_have_count(EXAMPLE_ROWS)
+
+
+def test_a_long_list_grows_while_the_visitor_scrolls(empty_page: Page):
+    empty_page.goto("/")
+    rows = empty_page.locator("#results > *")
+    expect(rows.nth(19)).to_be_attached()
+    empty_page.wait_for_timeout(MAP_MOVE_MS)
+    assert rows.count() < MOST_ROWS_AT_THE_START
+    places = read_places()
+    row_count = len({place["chain"] or place["id"] for place in places})
+    list_end = empty_page.locator("#list-end")
+    for _ in range(row_count):
+        if rows.count() == row_count:
+            break
+        empty_page.locator("#panel").evaluate("panel => panel.scrollTo(0, panel.scrollHeight)")
+        empty_page.wait_for_timeout(SCROLL_MS)
+    expect(rows).to_have_count(row_count)
+    expect(list_end).to_be_hidden()
+
+
+def test_a_chain_is_one_row_that_opens_its_branches(page: Page):
+    chain = page.locator("#results .chain")
+    expect(chain).to_contain_text("2 places")
+    expect(page.locator(".branches")).to_have_count(0)
+    chain.get_by_role("button", name=CHAIN).click()
+    expect(chain.locator(".branches .card-name")).to_have_text(["5 Example Street", "90 Sample Avenue"])
+    expect(page.locator(".pin.is-highlighted")).to_have_count(2)
+    chain.get_by_role("button", name="90 Sample Avenue").click()
+    expect(page.locator(".leaflet-popup .card")).to_contain_text("90 Sample Avenue")
+    chain.get_by_role("button", name=CHAIN).click()
+    expect(page.locator(".branches")).to_have_count(0)
+    expect(page.locator(".pin.is-highlighted")).to_have_count(0)
+
+
+def test_a_search_that_finds_one_branch_shows_it_as_a_place(page: Page):
+    page.fill("#search-box", "subs sample avenue")
+    expect(page.locator("#results .chain")).to_have_count(0)
+    expect(page.locator("#results .card")).to_contain_text("90 Sample Avenue")
 
 
 @pytest.mark.parametrize("width, height", [(390, 844), (1300, 800), (1920, 1080)])
@@ -148,11 +194,12 @@ def test_several_kinds_can_be_ticked_at_the_same_time(page: Page):
     expect(page.locator(".pin:not(.is-hidden)")).to_have_count(2)
     expect(all_box).to_have_js_property("indeterminate", True)
     all_box.check()
-    expect(names).to_have_count(len(EXAMPLE_PLACES))
+    expect(names).to_have_count(EXAMPLE_ROWS)
 
 
 def test_a_ticked_food_shows_only_that_food(page: Page):
     names = page.locator("#results .card-name")
+    page.click("#food-choices summary")
     page.get_by_role("checkbox", name="Pizza and Italian").check()
     expect(names).to_have_text(["Test Kitchen Pizza"])
     page.get_by_role("checkbox", name="Burgers").check()
@@ -164,13 +211,12 @@ def test_a_ticked_food_shows_only_that_food(page: Page):
     expect(page.locator(".pin:not(.is-hidden)")).to_have_count(1)
     expect(page.locator("#food-boxes label", has_text="Pizza").locator(".food-count")).to_have_text("0")
     page.get_by_role("button", name="Show every food again").click()
-    expect(names).to_have_count(len([place for place in EXAMPLE_PLACES if place["category"] != "restaurant"]))
+    expect(names).to_have_count(
+        len({place["name"] for place in EXAMPLE_PLACES if place["category"] != "restaurant"}))
 
 
-def test_the_food_boxes_start_closed_on_a_phone(empty_page: Page):
-    empty_page.set_viewport_size({"width": 390, "height": 844})
-    empty_page.goto("/")
-    expect(empty_page.locator("#results .card").first).to_be_visible()
-    expect(empty_page.get_by_role("checkbox", name="Burgers")).to_be_hidden()
-    empty_page.click("#food-choices summary")
-    expect(empty_page.get_by_role("checkbox", name="Burgers")).to_be_visible()
+def test_the_food_boxes_start_closed(page: Page):
+    burgers_box = page.locator("#food-boxes input[value='burgers']")
+    expect(burgers_box).to_be_hidden()
+    page.click("#food-choices summary")
+    expect(burgers_box).to_be_visible()

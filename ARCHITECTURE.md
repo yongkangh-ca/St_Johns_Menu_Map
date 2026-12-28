@@ -18,12 +18,14 @@ Overture Maps  -->  tools/update_places.py  -->  site/data/  -->  the page in th
 | `site/data/restaurants/categories.json` | The checkboxes, and which tags belong to each food |
 | `site/data/README.md` | Explains every field of these files |
 | `site/js/main.js` | Loads the data, and decides which places to show |
+| `site/js/place_list.js` | The rows of the list: adds more while scrolling, and opens a chain |
 | `site/js/map_view.js` | The map and its pins |
 | `site/js/place_card.js` | The card with the basic facts, used by the list and the map |
 | `site/js/place_icons.js` | The small picture for each kind of food |
-| `tools/update_places.py` | Runs the whole download, step by step. Uses the next seven files |
+| `tools/update_places.py` | Runs the whole download, step by step. Uses the next eight files |
 | `tools/data_files.py` | Reads and writes the files in `site/data/` |
 | `tools/describe_place.py` | Turns the tags of OpenStreetMap into the facts on a card |
+| `tools/find_chains.py` | Finds places that belong to the same chain |
 | `tools/nearest_street.py` | Finds a street for places without an address |
 | `tools/distance.py` | Distances in metres |
 | `tools/overture_places.py` | Reads Overture Maps and writes its places like OpenStreetMap does |
@@ -39,7 +41,8 @@ Overture Maps  -->  tools/update_places.py  -->  site/data/  -->  the page in th
 
 1. `main.js` compares the ticked kinds and the words with the kind, name, description and address of every place.
 2. `map_view.js` hides the other pins, and moves the map to the places that match.
-3. `place_card.js` makes a card for each match. A click on its name opens the same card on the map.
+3. `place_list.js` makes rows from the matches and shows the first ones. `place_card.js` makes the cards.
+   A click on a name opens the same card on the map.
 
 ## Decisions and rules
 
@@ -56,6 +59,8 @@ Overture Maps  -->  tools/update_places.py  -->  site/data/  -->  the page in th
 - **The list does not follow the map.** It shows every place that matches the ticked kinds and the search.
 - **The map has edges.** `mapEdges` in `map.json` is a little larger than the area of
   `update_places.py`. The farthest zoom depends on the screen: the area must always fill it.
-- **Light enough for a phone.** Cards are made once and used again, the browser skips cards outside the
-  screen (`content-visibility`), and pins are hidden during the zoom animation.
+- **A chain is one row.** 64 chains have 275 of the 628 places. One chain is open at a time, and the other
+  pins fade. `CHAIN_BY_NAME` and `NOT_A_CHAIN` in `place_fixes.py` correct what the names do not tell.
+- **Light enough for a phone.** The list makes only the rows near the screen, the pins appear in
+  groups of 100, and they are hidden during the zoom animation.
 - **Text from other people is not trusted.** The page adds it with `textContent`, never as HTML.

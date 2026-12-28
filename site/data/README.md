@@ -23,6 +23,7 @@ corrections in `tools/place_fixes.py`.
 | `name`, `description`, `address`, `phone`, `website` | What the card shows. Empty when not known |
 | `category` | The kind of place, one `id` of `categories` in `categories.json` |
 | `foodCategories` | The food checkboxes it belongs to. Can be several, or none |
+| `chain` | The name of its chain, or empty. Places with the same chain share one row in the list |
 | `tags` | The exact food words from OpenStreetMap, for example `italian_pizza` |
 | `latitude`, `longitude` | The position on the map |
 | `openingHours` | Written like OpenStreetMap does: `Mo-Sa 11:00-21:00` |

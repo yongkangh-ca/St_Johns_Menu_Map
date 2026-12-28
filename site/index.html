@@ -24,7 +24,7 @@
         <legend>Kinds of places</legend>
         <label><input type="checkbox" id="all-categories" checked> All</label>
       </fieldset>
-      <details id="food-choices" open>
+      <details id="food-choices">
         <summary>Food: <span id="food-summary">everything</span></summary>
         <div id="food-boxes" class="choices" role="group" aria-label="Show only this food"></div>
         <button type="button" id="clear-food" hidden>Show every food again</button>
@@ -32,6 +32,8 @@
       <p id="list-title" role="status">Loading the places.</p>
     </header>
     <div id="results"></div>
+    <!-- js/place_list.js adds more rows when this comes near the screen -->
+    <p id="list-end" hidden>Loading more places.</p>
   </main>
   <div id="map" role="application" aria-label="Map of the places"></div>
 

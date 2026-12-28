@@ -1,14 +1,12 @@
 // Starts the page: loads the data, and decides which ones the list and the map show.
 
-import { setUpMap, showOnlyOnMap, showPlacesOnMap, openOnMap } from "./map_view.js";
-import { createCard } from "./place_card.js";
+import { setUpMap, showOnlyOnMap, showPlacesOnMap } from "./map_view.js";
+import { showInList } from "./place_list.js";
 
 const SEARCH_WAIT_MS = 400;
-// The same width as for phones in css/site.css
-const PHONE_SCREEN = "(max-width: 860px)";
 
-// Each entry has the place, its card in the list, and its text for the search. They are made once,
-// because making them again for every letter is slow on a phone.
+// Each entry has the place and its text for the search. The text is made once, because making it
+// again for every letter is slow on a phone.
 let entries = [];
 // One checkbox for each kind of place
 let categoryBoxes = [];
@@ -18,11 +16,9 @@ let searchTimer = 0;
 
 const searchBox = document.getElementById("search-box");
 const allCategoriesBox = document.getElementById("all-categories");
-const foodPart = document.getElementById("food-choices");
 const foodSummary = document.getElementById("food-summary");
 const clearFoodButton = document.getElementById("clear-food");
 const listTitle = document.getElementById("list-title");
-const results = document.getElementById("results");
 
 async function start() {
   let mapSettings, places, choices;
@@ -43,8 +39,6 @@ async function start() {
   categoryBoxes = choices.categories.map(createCategoryBox);
   foodChoices = choices.foodCategories.map(createFoodChoice);
   clearFoodButton.addEventListener("click", clearFood);
-  // A phone has little space, so there the visitor opens this part
-  foodPart.open = !window.matchMedia(PHONE_SCREEN).matches;
   // After a reload, some browsers remember that "All" was not ticked
   allCategoriesBox.checked = true;
   chooseAllCategories();
@@ -59,7 +53,6 @@ async function loadData(address) {
 function createEntry(place) {
   return {
     place,
-    card: createCard(place, () => openOnMap(place.id)),
     searchText: simplify(`${place.name} ${place.description} ${place.address}`),
   };
 }
@@ -123,7 +116,7 @@ function showMatches() {
   const matches = findMatches();
   showFoodChoices();
   showOnlyOnMap(new Set(matches.map((entry) => entry.place.id)));
-  results.replaceChildren(...matches.map((entry) => entry.card));
+  showInList(matches.map((entry) => entry.place));
   listTitle.textContent = describeList(matches.length);
 }
 

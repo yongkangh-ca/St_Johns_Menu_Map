@@ -4,6 +4,15 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 16:21 · Show each chain as one row, and load the list bit by bit
+
+- **What:** The list starts with 20 rows and adds more while scrolling (`site/js/place_list.js`). All
+  branches of a chain share one row, which opens them in the list and highlights them on the map.
+  Each place has a new field `chain`, made by `tools/find_chains.py`. The food checkboxes start closed.
+- **Why:** The user found the list too long, and chains like Tim Hortons (36 places) filled it. Now
+  628 places need 417 rows. The pins appear in groups, because drawing them all at once made the
+  page freeze longer on a phone.
+
 ### 2026-12-28 16:09 · Move the map and restaurant data into site/data
 
 - **What:** `site/data/map/map.json` has the settings of the map, `site/data/restaurants/places.json`

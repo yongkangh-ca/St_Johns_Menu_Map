@@ -5,22 +5,43 @@ import { findIcon } from "./place_icons.js";
 
 const DAY_NAMES = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun", PH: "Holidays" };
 
-// showOnMap is left out for the card on the map itself: its name is then not a button
-export function createCard(place, showOnMap) {
+// showOnMap is left out for the card on the map itself: its name is then not a button.
+// Below its chain, a branch shows its address as the name: the chain already says the rest.
+export function createCard(place, showOnMap, isBranch = false) {
+  const facts = [
+    createName(isBranch ? place.address : place.name, showOnMap),
+    ...describeOpeningHours(place.openingHours).map((line) => createElement("p", "quiet", line)),
+    createLinks(place),
+  ];
+  if (!isBranch) {
+    facts.splice(1, 0, createElement("p", "", place.description), createElement("p", "quiet", place.address));
+  }
+  return putTogether(place, facts);
+}
+
+export function createChainCard(places, showBranches) {
+  const name = createName(places[0].chain, showBranches);
+  name.setAttribute("aria-expanded", "false");
+  return putTogether(places[0], [
+    name,
+    createElement("p", "", places[0].description),
+    createElement("p", "quiet", `${places.length} places`),
+  ]);
+}
+
+function createName(text, onClick) {
+  const name = createElement(onClick ? "button" : "strong", "card-name", text);
+  if (onClick) name.addEventListener("click", onClick);
+  return name;
+}
+
+function putTogether(place, facts) {
   const card = createElement("article", "card");
   const icon = createElement("span", `card-icon is-${place.category}`, findIcon(place));
   icon.setAttribute("aria-hidden", "true");
-  const facts = createElement("div", "card-facts");
-  const name = createElement(showOnMap ? "button" : "strong", "card-name", place.name);
-  if (showOnMap) name.addEventListener("click", showOnMap);
-  facts.append(
-    name,
-    createElement("p", "", place.description),
-    createElement("p", "quiet", place.address),
-    ...describeOpeningHours(place.openingHours).map((line) => createElement("p", "quiet", line)),
-    createLinks(place),
-  );
-  card.append(icon, facts);
+  const factsPart = createElement("div", "card-facts");
+  factsPart.append(...facts);
+  card.append(icon, factsPart);
   return card;
 }
 

@@ -88,6 +88,27 @@ CHAIN_WEBSITES = {
     "Ziggy Peelgoods": "https://ziggypeelgoods.com/",
 }
 
+# Name of the place -> its chain, when the branches have different names. tools/find_chains.py finds the others.
+CHAIN_BY_NAME = {
+    "Ches' Fish & Chips": "Ches's Fish and Chips",
+    "Ches's Famous Fish & Chips": "Ches's Fish and Chips",
+    "Coffee Matters Paradise": "Coffee Matters",
+    "Cojones Tacos & Tequila": "Cojones",
+    "Havali Express": "Haveli Restaurant",
+    "Jumping Bean Cafe - Topsail Road": "Jumping Bean",
+    "Jumping Bean Coffee": "Jumping Bean",
+    "Newfoundland Chocolate Cafe": "Newfoundland Chocolate Company",
+    "Piatto Restaurant": "Piatto",
+    "Quesada Burritos & Tacos": "Quesada",
+    "Rocket Bakery (Mount Pearl)": "Rocket Bakery",
+    "Sun Sushi & Bubbled Tea": "Sun Sushi",
+    "YellowBelly Brewery (airport)": "Yellowbelly Brewery",
+    "YellowBelly Brewery and Public House": "Yellowbelly Brewery",
+}
+
+# Different owners with the same name
+NOT_A_CHAIN = {"Red Pepper"}
+
 # Name of the place -> its website. Checked by hand.
 BETTER_WEBSITES = {
     "Adelaide Oyster House": "https://theadelaideoysterhouse.com/",

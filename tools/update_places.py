@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from tools.data_files import PLACES_FILE, read_categories, read_map_settings, save_places  # noqa: E402
 from tools.describe_place import describe_place, write_street_address  # noqa: E402
 from tools.distance import measure_distance  # noqa: E402
+from tools.find_chains import add_chain_names  # noqa: E402
 from tools.merge_places import is_social_page, merge_places, split_into_words  # noqa: E402
 from tools.nearest_street import add_missing_streets  # noqa: E402
 from tools.overture_places import download_overture_places  # noqa: E402
@@ -126,6 +127,7 @@ def main() -> None:
     add_chain_websites(places)
     add_missing_streets(places, ask_openstreetmap(STREET_QUERY))
     add_food_categories(places)
+    add_chain_names(places)
     save_places(places)
     print(f"Saved {len(places)} places in {PLACES_FILE} ({len(own_places)} came from OpenStreetMap).")
 

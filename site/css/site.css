@@ -69,8 +69,8 @@ a { color: var(--sea); text-underline-offset: 3px; }
 
 #results { border-top: 1px solid var(--line); background: var(--paper); }
 .card { display: flex; gap: 14px; padding: 13px 22px; }
-/* The browser skips the drawing work for cards outside the screen. The size is a guess until it draws one. */
-#results .card { border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 117px; }
+#results .card { border-bottom: 1px solid var(--line); }
+#list-end { margin: 0; padding: 14px 22px; color: var(--quiet); }
 .card-icon {
   flex: 0 0 46px; height: 46px; display: grid; place-items: center; font-size: 23px;
   border-radius: 50%; border: 2.5px solid var(--kind);
@@ -81,6 +81,19 @@ a { color: var(--sea); text-underline-offset: 3px; }
 .card-name { display: block; padding: 0; border: 0; background: none; text-align: left; font-size: 16.5px; font-weight: 700; line-height: 1.3; }
 button.card-name:hover { text-decoration: underline; }
 .card-links { display: flex; flex-wrap: wrap; gap: 2px 16px; padding-top: 3px; }
+
+/* A chain: one card for all branches. The arrow turns when the branches are open. */
+.chain > .card { align-items: center; }
+.chain > .card .card-name { display: flex; align-items: center; gap: 9px; }
+.chain > .card .card-name::after {
+  content: ""; width: 7px; height: 7px; margin-top: -4px;
+  border: solid var(--quiet); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.chain.is-open > .card .card-name::after { margin-top: 4px; transform: rotate(225deg); }
+.branches { background: var(--fog); }
+.branches .card { padding-left: 82px; }
+.branches .card-icon { display: none; }
+.branches .card-name { font-size: 15px; }
 
 /* ---------- Map ---------- */
 
@@ -100,7 +113,11 @@ button.card-name:hover { text-decoration: underline; }
   width: max-content; max-width: 130px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--sea);
   text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper);
 }
-.pin.is-hidden { display: none; }
+.pin.is-hidden, .pin.is-waiting { display: none; }
+/* While a chain is open, the other places step back */
+.has-highlight .pin { opacity: 0.25; }
+/* Leaflet writes its own z-index on each pin, so only "!important" is stronger */
+.has-highlight .pin.is-highlighted { opacity: 1; z-index: 2000 !important; }
 
 /* Near: larger pins. Very near: names too. */
 .is-near .pin { --pin-size: 34px; }

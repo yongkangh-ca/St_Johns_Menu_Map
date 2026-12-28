@@ -14,7 +14,9 @@ Double-click `Start Food Map.bat`. The page opens at <http://127.0.0.1:5090/>.
 You need [uv](https://docs.astral.sh/uv/), which installs Python.
 
 - The colour of a pin is the kind of place, its picture is the food. Zoom in to see the names.
-- The list shows all places. Tick the kinds of places you want to see. Tick a food, for example
+- The list starts with a few places, and grows while you scroll. A chain like A&W is one row: click it
+  to see its places in the list and on the map.
+- Tick the kinds of places you want to see. Open "Food" and tick one, for example
   "Pizza and Italian", to see only places with that food. You can also search for a name, a kind of food
   or a street. The list and the map always show the same places.
 - The map ends at the edges of the St. John's area.
@@ -35,14 +37,15 @@ desktop computer made 4 times slower to imitate a middle-class phone:
 
 | Step | Work of the processor | Longest wait |
 | --- | --- | --- |
-| Open the page | 0.75 s | 0.14 s |
-| Zoom the map out | 0.39 s | 0.17 s |
+| Open the page | 0.84 s | 0.15 s |
+| Zoom the map out | 0.40 s | 0.20 s |
 | Type a search | 0.32 s | under 0.05 s |
-| Tick a food | 0.15 s | under 0.05 s |
+| Open a chain | 0.16 s | under 0.05 s |
+| Tick a food | 0.13 s | 0.05 s |
 | Swipe through the list | 0.04 s | under 0.05 s |
 | Do nothing for 5 seconds | 0.004 s | under 0.05 s |
 
-The download is 86 KB compressed, plus the map pictures. A real phone will differ, and the work of
+The download is 93 KB compressed, plus the map pictures. A real phone will differ, and the work of
 its graphics chip is not counted.
 
 ## Put it on Render
@@ -64,7 +67,7 @@ Microsoft Edge and need no internet.
 | `tools/start_site.py` | Shows the website on this computer |
 | `tools/update_places.py` | Downloads all places into `site/data/restaurants/places.json` |
 | `tools/data_files.py` | Reads and writes the files in `site/data/` |
-| `tools/describe_place.py`, `tools/nearest_street.py`, `tools/distance.py` | Parts of `update_places.py` |
+| `tools/find_chains.py`, `tools/describe_place.py`, `tools/nearest_street.py`, `tools/distance.py` | Parts of `update_places.py` |
 | `tools/overture_places.py` | Reads Overture Maps, used by `update_places.py` |
 | `tools/merge_places.py` | Joins the two collections, used by `update_places.py` |
 | `tools/check_websites.py` | Opens the website of every place, and lists dead and strange ones |

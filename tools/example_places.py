@@ -1,5 +1,6 @@
 """Invented places, for the tests and for the picture in README.md."""
 
+from tools.find_chains import add_chain_names
 from tools.update_places import add_food_categories
 
 
@@ -25,7 +26,12 @@ EXAMPLE_PLACES = [
                  website="https://www.Facebook.com/example"),
     invent_place("No.4 Made Up Bistro", "restaurant", "Restaurant", "", 47.5630, -52.7330),
     invent_place("Made Up Donuts", "sweets", "Bakery: donuts", "donut", 47.5545, -52.7255),
+    invent_place("Pretend Subs", "fast-food", "Fast food: sandwiches", "sandwich", 47.5760, -52.7330,
+                 address="5 Example Street"),
+    invent_place("Pretend Subs", "fast-food", "Fast food: sandwiches", "sandwich", 47.5640, -52.7190,
+                 id="pretend-subs-2", address="90 Sample Avenue"),
     # Outside the part of the map that shows at the start
     invent_place("<b>Far Away Tacos</b>", "restaurant", "Restaurant: Mexican food", "mexican", 47.4800, -52.8800),
 ]
 add_food_categories(EXAMPLE_PLACES)
+add_chain_names(EXAMPLE_PLACES)
