@@ -12,6 +12,10 @@ const ICON_BY_CUISINE = {
   shawarma: "\u{1F959}", kebab: "\u{1F959}", pita: "\u{1F959}", lebanese: "\u{1F959}", mediterranean: "\u{1F959}",
   steak_house: "\u{1F969}", barbecue: "\u{1F356}", sandwich: "\u{1F96A}", salad: "\u{1F957}",
   greek: "\u{1F959}", wings: "\u{1F357}", breakfast: "\u{1F373}", pancake: "\u{1F95E}", donut: "\u{1F369}", ice_cream: "\u{1F366}",
+  chocolate: "\u{1F36B}", candy: "\u{1F36C}", cookies: "\u{1F36A}", pretzels: "\u{1F968}", dessert: "\u{1F370}",
+  poutine: "\u{1F35F}", ramen: "\u{1F35C}", syrian: "\u{1F959}", middle_eastern: "\u{1F959}", persian: "\u{1F959}",
+  latin_american: "\u{1F32E}", nachos: "\u{1F32E}", vegetarian: "\u{1F957}", healthy_food: "\u{1F957}",
+  wine: "\u{1F377}", cocktails: "\u{1F378}", whisky: "\u{1F943}",
   bubble_tea: "\u{1F9CB}", juice: "\u{1F964}", coffee_shop: "\u2615",
 };
 

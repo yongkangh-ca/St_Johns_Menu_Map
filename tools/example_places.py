@@ -19,7 +19,9 @@ EXAMPLE_PLACES = [
     invent_place("Imaginary Sushi", "restaurant", "Restaurant: sushi, Japanese food", "sushi", 47.5600, -52.7280,
                  address="Near Sample Road"),
     invent_place("Pretend Burgers", "fast-food", "Fast food: burgers", "burger", 47.5705, -52.7380),
-    invent_place("Invented Pub", "bar", "Pub", "", 47.5590, -52.7130),
+    invent_place("Invented Pub", "bar", "Pub", "", 47.5590, -52.7130,
+                 website="https://www.Facebook.com/example"),
+    invent_place("No.4 Made Up Bistro", "restaurant", "Restaurant", "", 47.5630, -52.7330),
     invent_place("Made Up Donuts", "sweets", "Bakery: donuts", "donut", 47.5545, -52.7255),
     # Outside the part of the map that shows at the start
     invent_place("<b>Far Away Tacos</b>", "restaurant", "Restaurant: Mexican food", "mexican", 47.4800, -52.8800),

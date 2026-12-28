@@ -56,17 +56,26 @@ function showList() {
 }
 
 function findMatches() {
-  const searchWords = simplify(searchBox.value).split(/\s+/).filter(Boolean);
+  const searchWords = simplify(searchBox.value).split(" ").filter(Boolean);
   return places.filter((place) => {
     if (chosenGroup && place.group !== chosenGroup) return false;
     const placeText = simplify(`${place.name} ${place.description} ${place.address}`);
-    return searchWords.every((word) => placeText.includes(word));
+    // "yellowbelly" must also find "Yellow Belly"
+    return searchWords.every((word) => placeText.includes(word)) || placeText.replaceAll(" ", "").includes(searchWords.join(""));
   });
 }
 
-// Removes accents and apostrophes, so "cafe" and "erins" find everything they should
+// Makes different ways to write a name the same: "Caf\u00e9" and "cafe", "Fish & Chips" and "fish and
+// chips", "Erin's" and "erins", "No.4", "#4" and "number 4"
 function simplify(text) {
-  return text.normalize("NFD").replace(/[\u0300-\u036f'\u2019]/g, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/\s&\s/g, " and ")
+    .replace(/[\u0300-\u036f'\u2019&]/g, "")
+    .replace(/(\bnumber|\bno\b\.?|#)\s*(?=\d)/g, "no")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 start();

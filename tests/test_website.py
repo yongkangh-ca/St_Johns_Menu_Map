@@ -88,6 +88,18 @@ def test_search_finds_names_food_and_streets_everywhere(page: Page):
         expect(page.locator(".pin:not(.is-hidden)")).to_have_count(1)
 
 
+def test_search_does_not_need_the_exact_way_to_write_a_name(page: Page):
+    for search_text, name in [("number 4", "No.4 Made Up Bistro"), ("#4", "No.4 Made Up Bistro"),
+                              ("No 4", "No.4 Made Up Bistro"), ("chowderhouse", CHOWDER_HOUSE)]:
+        page.fill("#search-box", search_text)
+        expect(page.locator("#results .card-name")).to_have_text([name])
+
+
+def test_a_link_says_when_it_opens_facebook(page: Page):
+    links = page.locator("#results .card", has_text="Invented Pub").locator("a")
+    expect(links).to_have_text(["Facebook", "Directions"])
+
+
 def test_a_group_button_leaves_only_that_kind(page: Page):
     page.click("[data-group='bar']")
     expect(page.locator("#results .card-name")).to_have_text(["Invented Pub"])

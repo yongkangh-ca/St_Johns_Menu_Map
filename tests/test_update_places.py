@@ -4,14 +4,20 @@ import json
 
 from tools.update_places import (
     PLACES_FILE,
+    add_chain_websites,
     add_ids,
     add_missing_streets,
     describe_place,
+    is_removed,
+    is_usable_website,
     remove_doubles,
     write_description,
+    write_street_address,
 )
 
-FEWEST_PLACES = 300
+FEWEST_PLACES = 550
+# Most places have a website, or a page on Facebook
+FEWEST_WEBSITES = 500
 SOUTH, NORTH, WEST, EAST = 47.4, 47.7, -52.95, -52.55
 GROUPS = {"restaurant", "fast-food", "cafe", "sweets", "bar"}
 
@@ -28,6 +34,7 @@ def make_street(name: str, latitude: float) -> dict:
 def test_every_saved_place_has_its_basic_facts():
     places = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
     assert len(places) >= FEWEST_PLACES
+    assert len([place for place in places if place["website"]]) >= FEWEST_WEBSITES
     assert len({place["id"] for place in places}) == len(places)
     for place in places:
         assert place["name"] and place["description"] and place["address"], place["id"]
@@ -68,3 +75,26 @@ def test_only_real_web_addresses_are_kept():
     assert describe_place(make_element("A", website="javascript:alert(1)"))["website"] == ""
     assert describe_place(make_element("A", website="https://flamingskillet.com"))["website"] == ""
     assert describe_place(make_element("A", website="https://a.example"))["website"] == "https://a.example"
+
+
+def test_wrong_websites_are_found_with_any_name_in_front():
+    assert is_usable_website("https://example.com/menu")
+    assert not is_usable_website("http://www.luckysrestaurantnl.com/")
+    assert not is_usable_website("http://my-place.vpweb.ca")
+    assert not is_usable_website("https://Instagram.com/")
+
+
+def test_a_branch_gets_the_website_of_its_chain():
+    places = [describe_place(make_element("Subway")), describe_place(make_element("Subwayside Cafe"))]
+    add_chain_websites(places)
+    assert [place["website"] for place in places] == ["https://www.subway.com/", ""]
+
+
+def test_one_branch_can_be_removed_by_its_address():
+    address = {"addr:housenumber": "5", "addr:street": "Roe Avenue"}
+    assert is_removed(make_element("KFC", **address))
+    assert not is_removed(make_element("KFC"))
+
+
+def test_computer_codes_are_left_out_of_an_address():
+    assert write_street_address({"addr:street": "1 Test Road, 80565|108463"}) == "1 Test Road"

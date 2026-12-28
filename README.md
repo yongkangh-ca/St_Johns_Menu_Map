@@ -1,6 +1,6 @@
 # St. John's Food Map
 
-A map of about 380 places to eat and drink in and around St. John's, Newfoundland: restaurants,
+A map of about 630 places to eat and drink in and around St. John's, Newfoundland: restaurants,
 fast food, cafes, bakeries, pubs and bars. Each place shows its name, what it is, its address, and
 its opening hours, phone number and website when they are known.
 
@@ -20,8 +20,9 @@ You need [uv](https://docs.astral.sh/uv/), which installs Python.
 
 ## Good to know
 
-The places come from OpenStreetMap, which volunteers write. A place can be closed or missing, and
-many have no opening hours or phone number. "Near Water Street" means that only the nearest street
+The places come from two free collections: OpenStreetMap, which volunteers write, and Overture Maps.
+A place can be closed or missing, and many have no opening hours. A place without a website of its own
+links to its Facebook or Instagram page. About 30 places have none that we could find. "Near Water Street" means that only the nearest street
 is known. Correct a place on [openstreetmap.org](https://www.openstreetmap.org), then run
 `uv run python tools/update_places.py`.
 
@@ -42,7 +43,10 @@ Microsoft Edge and need no internet.
 | Tool | Job |
 | --- | --- |
 | `tools/start_site.py` | Shows the website on this computer |
-| `tools/update_places.py` | Downloads all places from OpenStreetMap into `site/places.json` |
+| `tools/update_places.py` | Downloads all places into `site/places.json` |
+| `tools/overture_places.py` | Reads Overture Maps, used by `update_places.py` |
+| `tools/merge_places.py` | Joins the two collections, used by `update_places.py` |
+| `tools/check_websites.py` | Opens the website of every place, and lists dead and strange ones |
 | `tools/place_fixes.py` | Corrections by hand, used by `update_places.py` |
 | `tools/take_pictures.py` | Takes pictures of the page, to check it or for this README |
 | `tools/example_places.py` | Invented places for the tests and the README picture |
@@ -53,5 +57,7 @@ The code has the [MIT license](LICENSE). Parts made by others:
 
 - The places (`site/places.json`), map data and map pictures:
   [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License (ODbL).
+- More places, phone numbers and websites: [Overture Maps Foundation](https://overturemaps.org),
+  mostly CDLA-Permissive-2.0 ([sources and licenses](https://docs.overturemaps.org/attribution/)).
 - [Leaflet](https://leafletjs.com), which draws the map: BSD 2-Clause license, in
   `site/vendor/leaflet/LICENSE.txt`.

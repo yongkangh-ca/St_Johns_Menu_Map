@@ -9,6 +9,7 @@ dependencies = []
 
 [dependency-groups]
 dev = [
+    "duckdb>=2.0.1",
     "playwright>=1.66.1",
     "pytest>=9.2.0",
     "pytest-xdist>=3.9.0",

@@ -5,6 +5,7 @@
 - Every change must pass all tests: `uv run python tests/run_tests.py`. New tests go in
   `tests/test_*.py`. They must not use the internet.
 - `site/places.json` is made by `tools/update_places.py`. Correct it in `tools/place_fixes.py`.
+  Then run `tools/check_websites.py`: it needs the internet and about a minute.
 - After a change to the page, look at it with `tools/take_pictures.py`. The README picture comes
   from the same tool with `--readme`: invented places only.
 - The page has a strict Content-Security-Policy. Playwright's `wait_for_function` breaks on it.

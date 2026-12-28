@@ -1,5 +1,5 @@
 // The basic facts of one place. The list and the map show the same card.
-// The facts come from OpenStreetMap, so they are only added as plain text, never as HTML.
+// Other people wrote the facts, so they are only added as plain text, never as HTML.
 
 import { findIcon } from "./place_icons.js";
 
@@ -27,10 +27,16 @@ export function createCard(place, showOnMap) {
 function createLinks(place) {
   const links = createElement("p", "card-links");
   if (place.phone) links.append(createLink(place.phone, `tel:${place.phone.replace(/[^+\d]/g, "")}`));
-  if (place.website) links.append(createLink("Website", place.website));
+  if (place.website) links.append(createLink(nameWebsite(place.website), place.website));
   const position = `${place.latitude},${place.longitude}`;
   links.append(createLink("Directions", `https://www.google.com/maps/dir/?api=1&destination=${position}`));
   return links;
+}
+
+// Some places have only a page on Facebook or Instagram
+function nameWebsite(address) {
+  const site = address.match(/\/\/(?:[\w-]+\.)?(facebook|instagram)\.com\//i)?.[1].toLowerCase();
+  return { facebook: "Facebook", instagram: "Instagram" }[site] ?? "Website";
 }
 
 function createLink(text, address) {

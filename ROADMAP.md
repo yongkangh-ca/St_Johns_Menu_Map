@@ -4,6 +4,17 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 15:47 · Add missing places and a website link for most of them
+
+- **What:** 628 places instead of 377, and 596 of them now have a link to a website, Facebook or
+  Instagram (91 before). The new ones come from Overture Maps (`tools/overture_places.py`), joined by
+  `tools/merge_places.py`, and from a search by hand (`tools/place_fixes.py`).
+  `tools/check_websites.py` opens every website and lists dead ones. Search now finds
+  "No.4 Restaurant & Bar" with "number 4" or "#4".
+- **Why:** The user missed some restaurants, could not find "number 4", and wanted a link for every
+  place that has a website. Places that closed were removed. Many old addresses now
+  belong to gambling or loan sites, so those are left out. 32 places have no link: we found none.
+
 ### 2026-12-28 15:26 · Show only basic facts of each place, without menus
 
 - **What:** The website is now only the files in `site/`. Each place has a card with its name, what
