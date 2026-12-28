@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A map pin with a fork: the price tags on the map have the same colours -->
+  <path d="M16 31C9 22 5 17 5 12a11 11 0 0 1 22 0c0 5-4 10-11 19z" fill="#16343d"/>
+  <path d="M12.5 6v4.5a3.5 3.5 0 0 0 2.5 3.3V19h2v-5.200a3.500 3.500 0 0 0 2.500-3.300V6h-1.500v4.500h-1.200V6h-1.600v4.500H14V6z" fill="#f2bd45"/>
+</svg>

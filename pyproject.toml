@@ -1,0 +1,24 @@
+# Project settings for uv, which manages this project's Python and packages.
+# Add a package with "uv add <name>"; uv.lock records the exact versions.
+[project]
+name = "st-johns-menu-map"
+version = "0.1.0"
+description = "A map of well-known, fairly priced restaurants in St. John's, NL, with their live menus."
+requires-python = ">=3.13"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "flask>=3.1.3",
+    "gunicorn>=27.0.1 ; sys_platform != 'win32'",
+    "requests>=2.34.2",
+    "tzdata>=2026.6",
+]
+
+[dependency-groups]
+dev = [
+    "playwright>=1.66.1",
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.9.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

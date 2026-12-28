@@ -1,0 +1,8 @@
+#!/bin/sh
+# Git runs this before every commit: it runs all tests and stops the
+# commit if any fail. Turned on once per clone with:
+#   git config core.hooksPath .githooks
+if ! uv run python tests/run_tests.py > /dev/null 2>&1; then
+    echo "Tests failed (or uv was not found), so the commit was stopped. Run: uv run python tests/run_tests.py"
+    exit 1
+fi

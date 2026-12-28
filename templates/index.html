@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- The only page. main.js fills #list-view, #menu-view and #map. -->
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>St. John's Menu Map</title>
+  <meta name="description" content="Live menus, prices and photos of well-known, fairly priced restaurants in St. John's, Newfoundland.">
+  <link rel="icon" href="{{ url_for('static', filename='images/icon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+  <main id="panel">
+    <section id="list-view">
+      <header class="site-header">
+        <h1>St. John's Menu Map</h1>
+        <p id="site-summary">Reading today's menus from the restaurants.</p>
+      </header>
+      <div class="filters">
+        <label class="search-label" for="search-box">Find a dish or a restaurant</label>
+        <input id="search-box" type="search" placeholder="pad thai, fish and chips, sushi" autocomplete="off">
+        <div class="filter-row">
+          <label for="price-filter">Price of a dish</label>
+          <select id="price-filter">
+            <option value="">Any price</option>
+            <option value="10">Up to $10</option>
+            <option value="15">Up to $15</option>
+            <option value="20">Up to $20</option>
+            <option value="25">Up to $25</option>
+          </select>
+          <label class="check-label"><input id="today-filter" type="checkbox"> Today's specials and lunch</label>
+        </div>
+      </div>
+      <div id="results"></div>
+    </section>
+    <section id="menu-view" hidden></section>
+  </main>
+  <div id="map" role="application" aria-label="Map of the restaurants"></div>
+
+  <dialog id="picture-viewer" aria-label="Larger picture">
+    <button id="close-picture" type="button">Close</button>
+    <img id="large-picture" alt="" referrerpolicy="no-referrer">
+    <p id="picture-caption"></p>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
