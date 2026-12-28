@@ -1,14 +1,7 @@
-# Tells Render (render.com) how to run this website. See "Put it on Render" in README.md.
+# Tells Render (render.com) to publish the folder site/ as it is. See "Put it on Render" in README.md.
 services:
   - type: web
-    name: st-johns-menu-map
-    runtime: python
-    plan: free
-    # The Render region closest to Newfoundland
-    region: virginia
-    # Render has uv ready because this folder has a uv.lock file
-    buildCommand: uv sync --frozen --no-dev
-    # One worker, because every worker would keep its own copy of the menus and ask the
-    # restaurants again. Eight threads let it read eight menus at the same time.
-    startCommand: uv run --no-sync gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 60
-    healthCheckPath: /health
+    name: st-johns-food-map
+    runtime: static
+    buildCommand: echo "Nothing to build"
+    staticPublishPath: ./site

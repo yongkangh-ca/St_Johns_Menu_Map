@@ -4,6 +4,16 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 15:26 · Show only basic facts of each place, without menus
+
+- **What:** The website is now only the files in `site/`. Each place has a card with its name, what
+  it is, address, hours, phone and website. The Flask server, the menu readers and their tests are
+  gone. `tools/update_places.py` writes a short description for each place, and adds the nearest
+  street when OpenStreetMap has no address. The name changed from Menu Map to Food Map.
+- **Why:** The user wanted simpler logic: all places with their basic facts, and no reading of
+  menus. Without menus no server is needed, so the site can be a free static site on Render.
+  The menu version is still in the Git history.
+
 ### 2026-12-28 15:06 · Show all places to eat, not only 12 restaurants
 
 - **What:** The map now has 377 places from OpenStreetMap (`menu_map/places.json`, made by

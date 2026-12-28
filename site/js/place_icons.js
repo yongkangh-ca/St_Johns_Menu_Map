@@ -1,4 +1,4 @@
-// Turns the short codes of a place (from OpenStreetMap) into words and a small picture.
+// Chooses the small picture of a place: from its food, or else from its kind.
 
 // The small pictures are emoji, written as codes. The first cuisine with a picture wins.
 const ICON_BY_CUISINE = {
@@ -11,7 +11,7 @@ const ICON_BY_CUISINE = {
   mexican: "\u{1F32E}", "tex-mex": "\u{1F32E}",
   shawarma: "\u{1F959}", kebab: "\u{1F959}", pita: "\u{1F959}", lebanese: "\u{1F959}", mediterranean: "\u{1F959}",
   steak_house: "\u{1F969}", barbecue: "\u{1F356}", sandwich: "\u{1F96A}", salad: "\u{1F957}",
-  breakfast: "\u{1F373}", pancake: "\u{1F95E}", donut: "\u{1F369}", ice_cream: "\u{1F366}",
+  greek: "\u{1F959}", wings: "\u{1F357}", breakfast: "\u{1F373}", pancake: "\u{1F95E}", donut: "\u{1F369}", ice_cream: "\u{1F366}",
   bubble_tea: "\u{1F9CB}", juice: "\u{1F964}", coffee_shop: "\u2615",
 };
 
@@ -23,34 +23,7 @@ const ICON_BY_GROUP = {
   bar: "\u{1F37A}",
 };
 
-const NAME_BY_GROUP = {
-  restaurant: "Restaurant",
-  "fast-food": "Fast food",
-  cafe: "Cafe",
-  sweets: "Bakery or sweets",
-  bar: "Pub or bar",
-};
-
-const MOST_CUISINES_SHOWN = 3;
-
-const DAY_NAMES = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "Sat", Su: "Sun", PH: "Holidays" };
-
 export function findIcon(place) {
   const cuisineWithIcon = place.cuisines.find((cuisine) => ICON_BY_CUISINE[cuisine]);
   return ICON_BY_CUISINE[cuisineWithIcon] ?? ICON_BY_GROUP[place.group];
-}
-
-export function describeKind(place) {
-  if (place.cuisines.length === 0) return NAME_BY_GROUP[place.group];
-  const words = place.cuisines.slice(0, MOST_CUISINES_SHOWN).join(", ").replaceAll("_", " ");
-  return words[0].toUpperCase() + words.slice(1);
-}
-
-// "Mo-Sa 08:30-18:00; Su off" becomes ["Mon-Sat 08:30-18:00", "Sun closed"]
-export function describeOpeningHours(openingHours) {
-  return openingHours
-    .split(";")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => part.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (day) => DAY_NAMES[day]).replace(/\boff\b/, "closed"));
 }

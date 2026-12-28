@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- The only page. js/main.js fills #results and #map. -->
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSP (rules for what the page may load): only our own files and the map pictures -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'">
+  <title>St. John's Food Map</title>
+  <meta name="description" content="Places to eat and drink in and around St. John's, Newfoundland, on one map.">
+  <link rel="icon" href="images/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <main id="panel">
+    <header class="site-header">
+      <h1>St. John's Food Map</h1>
+      <p>Places to eat and drink in and around the city.</p>
+      <label class="search-label" for="search-box">Find a place, a kind of food or a street</label>
+      <input id="search-box" type="search" placeholder="sushi, Duckworth Street" autocomplete="off">
+      <div id="group-buttons" role="group" aria-label="Kind of place">
+        <button type="button" data-group="" aria-pressed="true">All</button>
+        <button type="button" data-group="restaurant" aria-pressed="false">Restaurants</button>
+        <button type="button" data-group="fast-food" aria-pressed="false">Fast food</button>
+        <button type="button" data-group="cafe" aria-pressed="false">Cafes</button>
+        <button type="button" data-group="sweets" aria-pressed="false">Bakeries and sweets</button>
+        <button type="button" data-group="bar" aria-pressed="false">Pubs and bars</button>
+      </div>
+      <p id="list-title" role="status">Loading the places.</p>
+    </header>
+    <div id="results"></div>
+  </main>
+  <div id="map" role="application" aria-label="Map of the places"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

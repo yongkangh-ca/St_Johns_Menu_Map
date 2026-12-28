@@ -40,6 +40,20 @@ BETTER_WEBSITES = {
     "Beavertails": "https://beavertails.com/",
 }
 
+# Name of the place -> its food, where OpenStreetMap does not say it. Only add what you are sure of.
+MISSING_CUISINES = {
+    "Acropolis Pizza": "pizza", "Adelaide Oyster House": "seafood", "Bagel Cafe": "breakfast",
+    "Black Cat Pizzeria": "pizza", "Ches's Fish and Chips": "fish_and_chips", "Cora's": "breakfast",
+    "Downtown Pizza": "pizza", "Fat Bastard Burrito": "mexican", "Five Guys": "burger;fries",
+    "Greco Pizza": "pizza", "Jungle Jim's": "burger;american", "Jungle Jims": "burger;american",
+    "Just Fries": "fries", "Mary Browns": "chicken", "Mr. Souvlaki": "greek", "Parkside Pizza": "pizza",
+    "Piatto": "pizza", "Smoke's Poutine": "poutine", "Sushi Maki": "sushi",
+    "Sweet Rock Ice Cream & Aunt Sarah's Chocolate Shop": "ice_cream;chocolate",
+    "The Sprout Restaurant": "vegetarian", "Wing'N It": "wings", "Ziggy Peelgood": "fries",
+    "Newfoundland Chocolate Company": "chocolate", "Rocky Mountain Chocolate Factory": "chocolate",
+    "Freak Lunchbox": "candy", "The Candy Corner": "candy",
+}
+
 # Moved or replaced. The new places are in EXTRA_PLACES.
 REMOVED_PLACES = {
     "Hungry Heart",  # moved from Military Road to Charter Avenue

@@ -1,0 +1,114 @@
+/* The look of the page. Each kind of place has its own colour: on the buttons, pins and cards. */
+
+:root {
+  --fog: #edf2f3;
+  --paper: #ffffff;
+  --sea: #16343d;
+  --quiet: #55707a;
+  --line: #d3dee1;
+  --mustard: #f2bd45;
+  --restaurant: #c4472f;
+  --fast-food: #e09a1a;
+  --cafe: #8a5a3c;
+  --sweets: #c9528f;
+  --bar: #2f7f8f;
+  --panel-width: 440px;
+  --round: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr;
+  color: var(--sea);
+  background: var(--fog);
+  font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--sea); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+.quiet { color: var(--quiet); }
+
+/* The kinds of places. "--kind" is used by the buttons, the pins and the cards. */
+.is-restaurant, [data-group="restaurant"] { --kind: var(--restaurant); }
+.is-fast-food, [data-group="fast-food"] { --kind: var(--fast-food); }
+.is-cafe, [data-group="cafe"] { --kind: var(--cafe); }
+.is-sweets, [data-group="sweets"] { --kind: var(--sweets); }
+.is-bar, [data-group="bar"] { --kind: var(--bar); }
+
+/* ---------- Left panel ---------- */
+
+#panel { overflow-y: auto; min-width: 0; scrollbar-gutter: stable; }
+.site-header { padding: 22px 22px 12px; }
+.site-header h1 { margin: 0; font-size: 29px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+.site-header p { margin: 8px 0 0; }
+.search-label { display: block; font-weight: 600; margin: 14px 0 5px; }
+#search-box {
+  width: 100%; padding: 11px 13px; background: var(--paper);
+  border: 1px solid var(--quiet); border-radius: var(--round);
+}
+#group-buttons { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+#group-buttons button { padding: 4px 11px; border: 1px solid var(--quiet); border-radius: 7px; background: var(--paper); }
+#group-buttons button:not([data-group=""])::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px;
+  border-radius: 50%; background: var(--kind);
+}
+#group-buttons button[aria-pressed="true"] { background: var(--sea); border-color: var(--sea); color: var(--paper); }
+#list-title { font-weight: 600; }
+
+/* ---------- The card of one place, in the list and on the map ---------- */
+
+#results { border-top: 1px solid var(--line); background: var(--paper); }
+.card { display: flex; gap: 14px; padding: 13px 22px; }
+#results .card { border-bottom: 1px solid var(--line); }
+.card-icon {
+  flex: 0 0 46px; height: 46px; display: grid; place-items: center; font-size: 23px;
+  border-radius: 50%; border: 2.5px solid var(--kind);
+}
+.card-facts { min-width: 0; overflow-wrap: anywhere; }
+.card .card-facts p { margin: 0; }
+.card .card-facts p:empty { display: none; }
+.card-name { display: block; padding: 0; border: 0; background: none; text-align: left; font-size: 16.5px; font-weight: 700; line-height: 1.3; }
+button.card-name:hover { text-decoration: underline; }
+.card-links { display: flex; flex-wrap: wrap; gap: 2px 16px; padding-top: 3px; }
+
+/* ---------- Map ---------- */
+
+#map { background: #d5e4e8; }
+.leaflet-popup-content { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--sea); }
+.leaflet-popup-content .card { padding: 15px 26px 15px 15px; }
+.leaflet-container .card-links a { color: var(--sea); }
+
+.pin { --pin-size: 26px; }
+.pin-face {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: var(--pin-size); height: var(--pin-size); border-radius: 50%;
+  background: var(--paper); border: 2.5px solid var(--kind); font-size: calc(var(--pin-size) * 0.5); line-height: 1;
+}
+.pin-name {
+  display: none; position: absolute; top: calc(var(--pin-size) / 2 + 3px); transform: translateX(-50%);
+  width: max-content; max-width: 130px; text-align: center; font-size: 12px; font-weight: 600; line-height: 1.15; color: var(--sea);
+  text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 3px var(--paper);
+}
+.pin.is-hidden { display: none; }
+
+/* Near: larger pins. Very near: names too. */
+.is-near .pin { --pin-size: 34px; }
+.has-names .pin-name { display: block; }
+
+/* Far away: coloured dots */
+.is-far .pin { --pin-size: 13px; }
+.is-far .pin-face { font-size: 0; background: var(--kind); border: 1.5px solid var(--paper); }
+
+/* ---------- Phones: the map stays on top, the list scrolls below ---------- */
+
+@media (max-width: 860px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 34dvh 1fr; }
+  #map { grid-row: 1; }
+  #panel { grid-row: 2; scrollbar-gutter: auto; }
+}
