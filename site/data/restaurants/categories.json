@@ -1,0 +1,31 @@
+{
+  "categories": [
+    {"id": "restaurant", "label": "Restaurants"},
+    {"id": "fast-food", "label": "Fast food"},
+    {"id": "cafe", "label": "Cafes"},
+    {"id": "sweets", "label": "Bakeries and sweets"},
+    {"id": "bar", "label": "Pubs and bars"}
+  ],
+  "foodCategories": [
+    {"id": "pizza", "label": "Pizza and Italian", "tags": ["pizza", "italian_pizza", "italian"]},
+    {"id": "burgers", "label": "Burgers", "tags": ["burger", "hot_dog"]},
+    {"id": "sandwiches", "label": "Sandwiches, wraps", "tags": ["sandwich", "pita", "shawarma", "kebab"]},
+    {"id": "chicken", "label": "Chicken", "tags": ["chicken", "wings"]},
+    {"id": "fries", "label": "Fries and poutine", "tags": ["fries", "poutine"]},
+    {"id": "seafood", "label": "Fish and seafood", "tags": ["seafood", "fish_and_chips"]},
+    {"id": "grill", "label": "Steak and grill", "tags": ["steak_house", "barbecue", "bar_and_grill", "american"]},
+    {"id": "canadian", "label": "Canadian and local", "tags": ["canadian", "regional"]},
+    {"id": "breakfast", "label": "Breakfast", "tags": ["breakfast", "pancake"]},
+    {"id": "chinese", "label": "Chinese", "tags": ["chinese"]},
+    {"id": "japanese", "label": "Sushi and Japanese", "tags": ["sushi", "japanese", "ramen"]},
+    {"id": "other-asian", "label": "Thai, Korean, more", "tags": ["thai", "korean", "vietnamese", "filipino", "asian", "noodle"]},
+    {"id": "indian", "label": "Indian and Pakistani", "tags": ["indian", "pakistani", "bangladeshi"]},
+    {"id": "middle-eastern", "label": "Middle Eastern, Greek", "tags": ["middle_eastern", "lebanese", "syrian", "persian", "egyptian", "greek", "mediterranean", "shawarma", "kebab"]},
+    {"id": "mexican", "label": "Mexican and Latin", "tags": ["mexican", "tex-mex", "latin_american", "nachos"]},
+    {"id": "african", "label": "African, Caribbean", "tags": ["african", "ethiopian", "caribbean"]},
+    {"id": "vegetarian", "label": "Vegetarian and salads", "tags": ["vegetarian", "vegan", "healthy_food", "salad"]},
+    {"id": "ice-cream", "label": "Ice cream", "tags": ["ice_cream"]},
+    {"id": "sweets", "label": "Chocolate and sweets", "tags": ["chocolate", "candy", "cookies", "donut", "dessert", "pretzels"]},
+    {"id": "drinks", "label": "Juice and bubble tea", "tags": ["juice", "bubble_tea"]}
+  ]
+}

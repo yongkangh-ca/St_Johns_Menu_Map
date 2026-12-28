@@ -25,8 +25,8 @@ NATIONAL_CUISINES = {
     "european", "filipino", "french", "greek", "indian", "italian", "japanese", "korean", "latin_american", "lebanese",
     "mediterranean", "mexican", "middle_eastern", "pakistani", "persian", "syrian", "tex-mex", "thai", "vietnamese",
 }
-# The checkboxes on the website. site/index.html and site/css/site.css use the same words.
-GROUP_BY_KIND = {
+# The categories are in site/data/restaurants/categories.json
+CATEGORY_BY_KIND = {
     "restaurant": "restaurant",
     "deli": "restaurant",
     "fast_food": "fast-food",
@@ -51,7 +51,7 @@ def describe_place(element: dict) -> dict:
     # Buildings have their position in "center"
     position = element.get("center", element)
     kind = tags.get("amenity") or tags.get("shop") or tags.get("craft")
-    if kind not in GROUP_BY_KIND:
+    if kind not in CATEGORY_BY_KIND:
         kind = tags.get("shop") or tags.get("craft")
     name = BETTER_NAMES.get(tags["name"].strip(), tags["name"].strip())
     town = tags.get("addr:city", "")
@@ -64,8 +64,8 @@ def describe_place(element: dict) -> dict:
     return {
         "name": name,
         "description": write_description(kind, cuisines),
-        "group": GROUP_BY_KIND[kind],
-        "cuisines": cuisines,
+        "category": CATEGORY_BY_KIND[kind],
+        "tags": cuisines,
         "latitude": round(position["lat"], 5),
         "longitude": round(position["lon"], 5),
         "address": ", ".join(filter(None, [street_address, town if is_other_town else ""])),

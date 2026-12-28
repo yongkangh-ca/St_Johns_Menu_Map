@@ -55,14 +55,15 @@ It is a static site (only files, no server program), so it is free and never goe
 
 ## For developers
 
-How it works: [ARCHITECTURE.md](ARCHITECTURE.md).
+How it works: [ARCHITECTURE.md](ARCHITECTURE.md). The data files: [site/data/README.md](site/data/README.md).
 All tests: `uv run python tests/run_tests.py`, or double-click `Run tests.bat`. They use
 Microsoft Edge and need no internet.
 
 | Tool | Job |
 | --- | --- |
 | `tools/start_site.py` | Shows the website on this computer |
-| `tools/update_places.py` | Downloads all places into `site/places.json` |
+| `tools/update_places.py` | Downloads all places into `site/data/restaurants/places.json` |
+| `tools/data_files.py` | Reads and writes the files in `site/data/` |
 | `tools/describe_place.py`, `tools/nearest_street.py`, `tools/distance.py` | Parts of `update_places.py` |
 | `tools/overture_places.py` | Reads Overture Maps, used by `update_places.py` |
 | `tools/merge_places.py` | Joins the two collections, used by `update_places.py` |
@@ -77,7 +78,7 @@ Microsoft Edge and need no internet.
 
 The code has the [MIT license](LICENSE). Parts made by others:
 
-- The places (`site/places.json`), map data and map pictures:
+- The places (`site/data/restaurants/places.json`), map data and map pictures:
   [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License (ODbL).
 - More places, phone numbers and websites: [Overture Maps Foundation](https://overturemaps.org),
   mostly CDLA-Permissive-2.0 ([sources and licenses](https://docs.overturemaps.org/attribution/)).

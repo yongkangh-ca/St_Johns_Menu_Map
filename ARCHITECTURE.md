@@ -4,7 +4,7 @@ A static website: only files, no server program and no build step.
 
 ```
 OpenStreetMap,
-Overture Maps  -->  tools/update_places.py  -->  site/places.json  -->  the page in the browser
+Overture Maps  -->  tools/update_places.py  -->  site/data/  -->  the page in the browser
                     (by hand, a few times a year)
 ```
 
@@ -13,13 +13,16 @@ Overture Maps  -->  tools/update_places.py  -->  site/places.json  -->  the page
 | File or folder | Job |
 | --- | --- |
 | `site/` | The whole website. Render publishes this folder as it is |
-| `site/places.json` | All places. Made by `tools/update_places.py`, never by hand |
-| `site/js/main.js` | Loads the places, and decides which ones to show |
+| `site/data/map/map.json` | Settings of the map: start, edges, where the pictures come from |
+| `site/data/restaurants/places.json` | All places with their category, food categories and tags. Made by `tools/update_places.py` |
+| `site/data/restaurants/categories.json` | The checkboxes, and which tags belong to each food |
+| `site/data/README.md` | Explains every field of these files |
+| `site/js/main.js` | Loads the data, and decides which places to show |
 | `site/js/map_view.js` | The map and its pins |
 | `site/js/place_card.js` | The card with the basic facts, used by the list and the map |
-| `site/js/food_groups.js` | The food checkboxes, and which cuisines belong to each |
 | `site/js/place_icons.js` | The small picture for each kind of food |
-| `tools/update_places.py` | Runs the whole download, step by step. Uses the next six files |
+| `tools/update_places.py` | Runs the whole download, step by step. Uses the next seven files |
+| `tools/data_files.py` | Reads and writes the files in `site/data/` |
 | `tools/describe_place.py` | Turns the tags of OpenStreetMap into the facts on a card |
 | `tools/nearest_street.py` | Finds a street for places without an address |
 | `tools/distance.py` | Distances in metres |
@@ -47,10 +50,11 @@ Overture Maps  -->  tools/update_places.py  -->  site/places.json  -->  the page
   `tools/check_websites.py` after `update_places.py`, and add the bad ones to `place_fixes.py`.
 - **OpenStreetMap wins, Overture fills the gaps.** Overture has more websites, but also many places
   that closed long ago. So a new place from it needs a high confidence (`SURE_ENOUGH`).
+- **The data is inside `site/`.** Render publishes only this folder, and the page must be able to load it.
 - **Two sets of checkboxes.** Every place has exactly one kind, and all kinds start ticked. A place can
   have several foods or none that we know, so no food ticked means everything.
 - **The list does not follow the map.** It shows every place that matches the ticked kinds and the search.
-- **The map has edges.** `AREA_CORNERS` in `map_view.js` is a little larger than the area of
+- **The map has edges.** `mapEdges` in `map.json` is a little larger than the area of
   `update_places.py`. The farthest zoom depends on the screen: the area must always fill it.
 - **Light enough for a phone.** Cards are made once and used again, the browser skips cards outside the
   screen (`content-visibility`), and pins are hidden during the zoom animation.

@@ -1,21 +1,21 @@
-"""Checks the rules of tools/update_places.py, and the places it saved in site/places.json."""
+"""Checks the rules of tools/update_places.py, and the places it saved in site/data/."""
 
-import json
-import re
-
+from tools.data_files import read_categories, read_map_settings, read_places
 from tools.describe_place import describe_place, is_usable_website, write_description, write_street_address
 from tools.nearest_street import add_missing_streets
-from tools.update_places import PLACES_FILE, add_chain_websites, add_ids, is_removed, remove_doubles
+from tools.update_places import (
+    add_chain_websites,
+    add_food_categories,
+    add_ids,
+    is_removed,
+    remove_doubles,
+)
 
 FEWEST_PLACES = 550
 # Most places have a website, or a page on Facebook
 FEWEST_WEBSITES = 500
-# The edges of the map, the same as AREA_CORNERS in site/js/map_view.js
-SOUTH, NORTH, WEST, EAST = 47.40, 47.72, -53.00, -52.48
 # The website has boxes for cafes and bars, so these need no box for food
-CUISINES_WITHOUT_A_BOX = {"coffee_shop", "tea", "cocktails", "wine", "whisky", "beer", "tapas", "french", "european"}
-FOOD_GROUPS_FILE = PLACES_FILE.parent / "js" / "food_groups.js"
-GROUPS = {"restaurant", "fast-food", "cafe", "sweets", "bar"}
+TAGS_WITHOUT_A_CATEGORY = {"coffee_shop", "tea", "cocktails", "wine", "whisky", "beer", "tapas", "french", "european"}
 
 
 def make_element(name: str, latitude: float = 47.56, **more_tags: str) -> dict:
@@ -28,28 +28,36 @@ def make_street(name: str, latitude: float) -> dict:
 
 
 def test_every_saved_place_has_its_basic_facts():
-    places = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
+    places = read_places()
+    edges = read_map_settings()["mapEdges"]
+    category_ids = {category["id"] for category in read_categories()["categories"]}
     assert len(places) >= FEWEST_PLACES
     assert len([place for place in places if place["website"]]) >= FEWEST_WEBSITES
     assert len({place["id"] for place in places}) == len(places)
     for place in places:
         assert place["name"] and place["description"] and place["address"], place["id"]
-        assert place["group"] in GROUPS
-        assert SOUTH < place["latitude"] < NORTH
-        assert WEST < place["longitude"] < EAST
+        assert place["category"] in category_ids
+        assert edges["south"] < place["latitude"] < edges["north"]
+        assert edges["west"] < place["longitude"] < edges["east"]
 
 
-def test_every_cuisine_has_a_box_on_the_website():
-    cuisine_lists = re.findall(r"cuisines:\s*\[(.*?)\]", FOOD_GROUPS_FILE.read_text(encoding="utf-8"), re.DOTALL)
-    cuisines_with_a_box = set(re.findall(r'"([^"]+)"', " ".join(cuisine_lists)))
-    places = json.loads(PLACES_FILE.read_text(encoding="utf-8"))
-    cuisines = {cuisine for place in places for cuisine in place["cuisines"]}
-    assert cuisines - cuisines_with_a_box - CUISINES_WITHOUT_A_BOX == set()
+def test_every_tag_belongs_to_a_food_category():
+    known_tags = {tag for category in read_categories()["foodCategories"] for tag in category["tags"]}
+    tags = {tag for place in read_places() for tag in place["tags"]}
+    assert tags - known_tags - TAGS_WITHOUT_A_CATEGORY == set()
+
+
+def test_the_saved_food_categories_fit_the_tags():
+    # Fails when categories.json changed, but update_places.py did not run after that
+    places = read_places()
+    saved_categories = [place["foodCategories"] for place in places]
+    add_food_categories(places)
+    assert [place["foodCategories"] for place in places] == saved_categories
 
 
 def test_an_ice_cream_shop_sells_ice_cream():
     shop = describe_place(make_element("Test Cones", amenity="ice_cream"))
-    assert (shop["cuisines"], shop["description"]) == (["ice_cream"], "Ice cream shop")
+    assert (shop["tags"], shop["description"]) == (["ice_cream"], "Ice cream shop")
 
 
 def test_a_description_says_the_kind_and_the_food_once():

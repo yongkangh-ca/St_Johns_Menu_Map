@@ -1,7 +1,7 @@
 // Chooses the small picture of a place: from its food, or else from its kind.
 
-// The small pictures are emoji, written as codes. The first cuisine with a picture wins.
-const ICON_BY_CUISINE = {
+// The small pictures are emoji, written as codes. The first tag with a picture wins.
+const ICON_BY_TAG = {
   pizza: "\u{1F355}", italian_pizza: "\u{1F355}", italian: "\u{1F35D}",
   burger: "\u{1F354}", american: "\u{1F354}", hot_dog: "\u{1F32D}", fries: "\u{1F35F}",
   chicken: "\u{1F357}", fish_and_chips: "\u{1F41F}", seafood: "\u{1F99E}",
@@ -19,7 +19,7 @@ const ICON_BY_CUISINE = {
   bubble_tea: "\u{1F9CB}", juice: "\u{1F964}", coffee_shop: "\u2615",
 };
 
-const ICON_BY_GROUP = {
+const ICON_BY_CATEGORY = {
   restaurant: "\u{1F37D}\uFE0F",
   "fast-food": "\u{1F354}",
   cafe: "\u2615",
@@ -28,6 +28,6 @@ const ICON_BY_GROUP = {
 };
 
 export function findIcon(place) {
-  const cuisineWithIcon = place.cuisines.find((cuisine) => ICON_BY_CUISINE[cuisine]);
-  return ICON_BY_CUISINE[cuisineWithIcon] ?? ICON_BY_GROUP[place.group];
+  const tagWithIcon = place.tags.find((tag) => ICON_BY_TAG[tag]);
+  return ICON_BY_TAG[tagWithIcon] ?? ICON_BY_CATEGORY[place.category];
 }

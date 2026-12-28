@@ -1,11 +1,10 @@
-"""Downloads all places to eat and drink into site/places.json, from OpenStreetMap and Overture Maps.
+"""Downloads all places to eat and drink into site/data/restaurants/places.json, from OpenStreetMap and Overture Maps.
 
     uv run python tools/update_places.py
 
 Run it every few months: restaurants open and close. Look at the changes before you commit them.
 """
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -14,6 +13,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from tools.data_files import PLACES_FILE, read_categories, read_map_settings, save_places  # noqa: E402
 from tools.describe_place import describe_place, write_street_address  # noqa: E402
 from tools.distance import measure_distance  # noqa: E402
 from tools.merge_places import is_social_page, merge_places, split_into_words  # noqa: E402
@@ -21,11 +21,10 @@ from tools.nearest_street import add_missing_streets  # noqa: E402
 from tools.overture_places import download_overture_places  # noqa: E402
 from tools.place_fixes import CHAIN_WEBSITES, EXTRA_PLACES, REMOVED_PLACES  # noqa: E402
 
-PLACES_FILE = Path(__file__).parent.parent / "site" / "places.json"
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 TIMEOUT_SECONDS = 90
 # South, west, north, east: St. John's, Mount Pearl, Paradise, Torbay and Petty Harbour
-AREA = "47.46,-52.90,47.66,-52.61"
+AREA = ",".join(str(read_map_settings()["placesArea"][side]) for side in ("south", "west", "north", "east"))
 SAME_PLACE_METRES = 60
 
 PLACES_QUERY = f"""
@@ -96,6 +95,15 @@ def add_chain_websites(places: list[dict]) -> None:
                 place["website"] = website
 
 
+def add_food_categories(places: list[dict]) -> None:
+    """The checkbox "Pizza and Italian" has the tags "pizza" and "italian", for example."""
+    food_categories = read_categories()["foodCategories"]
+    for place in places:
+        place["foodCategories"] = [
+            category["id"] for category in food_categories if set(category["tags"]) & set(place["tags"])
+        ]
+
+
 def add_ids(places: list[dict]) -> list[dict]:
     """Give each place a short id for the page address. Branches get a number."""
     used_ids: set[str] = set()
@@ -117,9 +125,8 @@ def main() -> None:
     places = add_ids(merge_places(own_places, describe_overture_places()))
     add_chain_websites(places)
     add_missing_streets(places, ask_openstreetmap(STREET_QUERY))
-    # One place on each line, so Git shows clearly which places changed
-    lines = ",\n".join(json.dumps(place, ensure_ascii=True) for place in places)
-    PLACES_FILE.write_text(f"[\n{lines}\n]\n", encoding="utf-8", newline="\n")
+    add_food_categories(places)
+    save_places(places)
     print(f"Saved {len(places)} places in {PLACES_FILE} ({len(own_places)} came from OpenStreetMap).")
 
 

@@ -6,7 +6,6 @@ Add dead or wrong addresses to WRONG_WEBSITES in tools/place_fixes.py, then run 
 Facebook and Instagram are left out: they show programs only a login page.
 """
 
-import json
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -17,8 +16,8 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from tools.data_files import read_places  # noqa: E402
 from tools.merge_places import is_social_page  # noqa: E402
-from tools.update_places import PLACES_FILE  # noqa: E402
 
 TIMEOUT_SECONDS = 15
 CHECKS_AT_THE_SAME_TIME = 12
@@ -68,7 +67,7 @@ def find_domain(website: str) -> str:
 
 def main() -> None:
     names_by_website: dict[str, str] = {}
-    for place in json.loads(PLACES_FILE.read_text(encoding="utf-8")):
+    for place in read_places():
         if place["website"] and not is_social_page(place["website"]):
             names_by_website.setdefault(place["website"], place["name"])
     with ThreadPoolExecutor(CHECKS_AT_THE_SAME_TIME) as helpers:

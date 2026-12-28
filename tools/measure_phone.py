@@ -63,7 +63,7 @@ def measure_visit(page: Page) -> list[Measurement]:
         "Zoom the map out": lambda: page.tap(".leaflet-control-zoom-out"),
         "Type a search": lambda: page.locator("#search-box").press_sequentially("sushi", delay=150),
         "Clear the search": lambda: page.fill("#search-box", ""),
-        "Untick a kind of place": lambda: page.tap("[data-group='bar']"),
+        "Untick a kind of place": lambda: page.tap("[data-category='bar']"),
         "Tick a food": lambda: tick_food(page),
         "Open a place": lambda: page.locator("#results .card-name").first.tap(),
     }

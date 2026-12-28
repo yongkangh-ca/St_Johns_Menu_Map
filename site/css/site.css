@@ -35,11 +35,11 @@ a { color: var(--sea); text-underline-offset: 3px; }
 .quiet { color: var(--quiet); }
 
 /* The kinds of places. "--kind" is used by the checkboxes, the pins and the cards. */
-.is-restaurant, [data-group="restaurant"] { --kind: var(--restaurant); }
-.is-fast-food, [data-group="fast-food"] { --kind: var(--fast-food); }
-.is-cafe, [data-group="cafe"] { --kind: var(--cafe); }
-.is-sweets, [data-group="sweets"] { --kind: var(--sweets); }
-.is-bar, [data-group="bar"] { --kind: var(--bar); }
+.is-restaurant, [data-category="restaurant"] { --kind: var(--restaurant); }
+.is-fast-food, [data-category="fast-food"] { --kind: var(--fast-food); }
+.is-cafe, [data-category="cafe"] { --kind: var(--cafe); }
+.is-sweets, [data-category="sweets"] { --kind: var(--sweets); }
+.is-bar, [data-category="bar"] { --kind: var(--bar); }
 
 /* ---------- Left panel ---------- */
 
@@ -53,7 +53,7 @@ a { color: var(--sea); text-underline-offset: 3px; }
   border: 1px solid var(--quiet); border-radius: var(--round);
 }
 .choices { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; padding: 0; border: 0; min-width: 0; }
-#group-choices legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
+#category-choices legend { font-weight: 600; margin-bottom: 3px; padding: 0; }
 #food-choices { margin-top: 10px; }
 #food-choices summary { font-weight: 600; min-height: 32px; line-height: 32px; cursor: pointer; }
 #food-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0; }

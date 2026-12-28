@@ -5,11 +5,10 @@ import re
 import pytest
 from playwright.sync_api import Page, expect
 
+from tools.data_files import read_map_settings, read_places
 from tools.example_places import EXAMPLE_PLACES
 from tools.hidden_browser import open_browser_page
 
-# The edges of the map, the same as AREA_CORNERS in site/js/map_view.js
-WEST, EAST = -53.00, -52.48
 # Pins stand on whole pixels
 ROUNDING_DEGREES = 0.002
 MAP_MOVE_MS = 400
@@ -34,7 +33,7 @@ def page(empty_page: Page) -> Page:
 
 def test_the_real_places_are_all_on_the_map(empty_page: Page):
     empty_page.goto("/")
-    real_places = empty_page.request.get("/places.json").json()
+    real_places = read_places()
     expect(empty_page.locator("#list-title")).to_have_text(f"{len(real_places)} places")
     expect(empty_page.locator(".pin")).to_have_count(len(real_places))
 
@@ -52,6 +51,14 @@ def test_a_card_shows_the_basic_facts(page: Page):
     expect(card.locator("a")).to_have_text(["+1-709-555-0100", "Website", "Directions"])
 
 
+def test_pins_and_cards_have_the_colour_of_their_category(page: Page):
+    pub_colour = "rgb(47, 127, 143)"
+    pin = page.locator(".pin[title='Invented Pub'] .pin-face")
+    card = page.locator("#results .card", has_text="Invented Pub").locator(".card-icon")
+    expect(pin).to_have_css("border-top-color", pub_colour)
+    expect(card).to_have_css("border-top-color", pub_colour)
+
+
 def test_the_list_has_all_places_also_outside_the_screen(page: Page):
     expect(page.locator("#results .card")).to_have_count(len(EXAMPLE_PLACES))
     page.click(".leaflet-control-zoom-in")
@@ -61,6 +68,7 @@ def test_the_list_has_all_places_also_outside_the_screen(page: Page):
 @pytest.mark.parametrize("width, height", [(390, 844), (1300, 800), (1920, 1080)])
 def test_the_map_cannot_leave_the_area(page: Page, width: int, height: int):
     page.set_viewport_size({"width": width, "height": height})
+    edges = read_map_settings()["mapEdges"]
     zoom_out = page.locator(".leaflet-control-zoom-out")
     while zoom_out.get_attribute("aria-disabled") == "false":
         zoom_out.click()
@@ -70,8 +78,8 @@ def test_the_map_cannot_leave_the_area(page: Page, width: int, height: int):
     for right, down in [(1, 1), (-1, -1)]:
         drag_map_to_its_edge(page, right, down)
         west, east = read_map_edges(page)
-        assert west >= WEST - ROUNDING_DEGREES
-        assert east <= EAST + ROUNDING_DEGREES
+        assert west >= edges["west"] - ROUNDING_DEGREES
+        assert east <= edges["east"] + ROUNDING_DEGREES
 
 
 def drag_map_to_its_edge(page: Page, right: int, down: int) -> None:
@@ -156,7 +164,7 @@ def test_a_ticked_food_shows_only_that_food(page: Page):
     expect(page.locator(".pin:not(.is-hidden)")).to_have_count(1)
     expect(page.locator("#food-boxes label", has_text="Pizza").locator(".food-count")).to_have_text("0")
     page.get_by_role("button", name="Show every food again").click()
-    expect(names).to_have_count(len([place for place in EXAMPLE_PLACES if place["group"] != "restaurant"]))
+    expect(names).to_have_count(len([place for place in EXAMPLE_PLACES if place["category"] != "restaurant"]))
 
 
 def test_the_food_boxes_start_closed_on_a_phone(empty_page: Page):

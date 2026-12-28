@@ -1,11 +1,13 @@
 """Invented places, for the tests and for the picture in README.md."""
 
+from tools.update_places import add_food_categories
 
-def invent_place(name: str, group: str, description: str, cuisine: str, latitude: float, longitude: float,
+
+def invent_place(name: str, category: str, description: str, cuisine: str, latitude: float, longitude: float,
                  **more_facts: str) -> dict:
     return {
-        "id": name.lower().replace(" ", "-"), "name": name, "group": group, "description": description,
-        "cuisines": [cuisine], "latitude": latitude, "longitude": longitude, "address": "1 Example Street",
+        "id": name.lower().replace(" ", "-"), "name": name, "category": category, "description": description,
+        "tags": [cuisine], "latitude": latitude, "longitude": longitude, "address": "1 Example Street",
         "phone": "", "openingHours": "", "website": "", **more_facts,
     }
 
@@ -26,3 +28,4 @@ EXAMPLE_PLACES = [
     # Outside the part of the map that shows at the start
     invent_place("<b>Far Away Tacos</b>", "restaurant", "Restaurant: Mexican food", "mexican", 47.4800, -52.8800),
 ]
+add_food_categories(EXAMPLE_PLACES)

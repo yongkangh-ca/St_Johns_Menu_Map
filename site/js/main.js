@@ -1,7 +1,6 @@
-// Starts the page: loads the places, and decides which ones the list and the map show.
+// Starts the page: loads the data, and decides which ones the list and the map show.
 
 import { setUpMap, showOnlyOnMap, showPlacesOnMap, openOnMap } from "./map_view.js";
-import { FOOD_GROUPS } from "./food_groups.js";
 import { createCard } from "./place_card.js";
 
 const SEARCH_WAIT_MS = 400;
@@ -11,13 +10,14 @@ const PHONE_SCREEN = "(max-width: 860px)";
 // Each entry has the place, its card in the list, and its text for the search. They are made once,
 // because making them again for every letter is slow on a phone.
 let entries = [];
+// One checkbox for each kind of place
+let categoryBoxes = [];
 // One for each kind of food: its checkbox, and the number beside it
 let foodChoices = [];
 let searchTimer = 0;
 
 const searchBox = document.getElementById("search-box");
-const allGroupsBox = document.getElementById("all-groups");
-const groupBoxes = [...document.querySelectorAll("#group-choices [name='group']")];
+const allCategoriesBox = document.getElementById("all-categories");
 const foodPart = document.getElementById("food-choices");
 const foodSummary = document.getElementById("food-summary");
 const clearFoodButton = document.getElementById("clear-food");
@@ -25,26 +25,35 @@ const listTitle = document.getElementById("list-title");
 const results = document.getElementById("results");
 
 async function start() {
-  let places;
+  let mapSettings, places, choices;
   try {
-    const response = await fetch("places.json");
-    if (!response.ok) throw new Error(response.statusText);
-    places = await response.json();
+    [mapSettings, places, choices] = await Promise.all([
+      loadData("data/map/map.json"),
+      loadData("data/restaurants/places.json"),
+      loadData("data/restaurants/categories.json"),
+    ]);
   } catch {
     listTitle.textContent = "Cannot load the places. Check your internet and load the page again.";
     return;
   }
-  setUpMap(places);
+  setUpMap(mapSettings, places);
   entries = places.map(createEntry);
   searchBox.addEventListener("input", search);
-  allGroupsBox.addEventListener("change", chooseAllGroups);
-  for (const box of groupBoxes) box.addEventListener("change", chooseGroups);
-  foodChoices = FOOD_GROUPS.map(createFoodChoice);
+  allCategoriesBox.addEventListener("change", chooseAllCategories);
+  categoryBoxes = choices.categories.map(createCategoryBox);
+  foodChoices = choices.foodCategories.map(createFoodChoice);
   clearFoodButton.addEventListener("click", clearFood);
   // A phone has little space, so there the visitor opens this part
   foodPart.open = !window.matchMedia(PHONE_SCREEN).matches;
-  // After a reload, some browsers remember which boxes were ticked
-  chooseGroups();
+  // After a reload, some browsers remember that "All" was not ticked
+  allCategoriesBox.checked = true;
+  chooseAllCategories();
+}
+
+async function loadData(address) {
+  const response = await fetch(address);
+  if (!response.ok) throw new Error(response.statusText);
+  return response.json();
 }
 
 function createEntry(place) {
@@ -52,17 +61,29 @@ function createEntry(place) {
     place,
     card: createCard(place, () => openOnMap(place.id)),
     searchText: simplify(`${place.name} ${place.description} ${place.address}`),
-    foodIds: FOOD_GROUPS
-      .filter((food) => food.cuisines.some((cuisine) => place.cuisines.includes(cuisine)))
-      .map((food) => food.id),
   };
 }
 
-function createFoodChoice(food) {
+function createBox(id, onChange) {
   const box = document.createElement("input");
   box.type = "checkbox";
-  box.value = food.id;
-  box.addEventListener("change", showMatches);
+  box.value = id;
+  box.addEventListener("change", onChange);
+  return box;
+}
+
+function createCategoryBox(category) {
+  const box = createBox(category.id, chooseCategories);
+  const label = document.createElement("label");
+  // css/site.css gives each category its colour
+  label.dataset.category = category.id;
+  label.append(box, category.label);
+  document.getElementById("category-choices").append(label);
+  return box;
+}
+
+function createFoodChoice(food) {
+  const box = createBox(food.id, showMatches);
   const count = document.createElement("span");
   count.className = "food-count";
   const label = document.createElement("label");
@@ -76,16 +97,16 @@ function clearFood() {
   showMatches();
 }
 
-function chooseAllGroups() {
-  for (const box of groupBoxes) box.checked = allGroupsBox.checked;
-  chooseGroups();
+function chooseAllCategories() {
+  for (const box of categoryBoxes) box.checked = allCategoriesBox.checked;
+  chooseCategories();
 }
 
-function chooseGroups() {
-  const tickedCount = groupBoxes.filter((box) => box.checked).length;
-  allGroupsBox.checked = tickedCount === groupBoxes.length;
+function chooseCategories() {
+  const tickedCount = categoryBoxes.filter((box) => box.checked).length;
+  allCategoriesBox.checked = tickedCount === categoryBoxes.length;
   // Shows a dash in the box: some kinds are ticked, but not all
-  allGroupsBox.indeterminate = tickedCount > 0 && !allGroupsBox.checked;
+  allCategoriesBox.indeterminate = tickedCount > 0 && !allCategoriesBox.checked;
   showMatches();
 }
 
@@ -110,7 +131,7 @@ function showMatches() {
 function showFoodChoices() {
   const placesOfAnyFood = findPlacesOfAnyFood();
   for (const choice of foodChoices) {
-    choice.count.textContent = placesOfAnyFood.filter((entry) => entry.foodIds.includes(choice.id)).length;
+    choice.count.textContent = placesOfAnyFood.filter((entry) => entry.place.foodCategories.includes(choice.id)).length;
   }
   const chosenLabels = findChosenFood().map((choice) => choice.label);
   foodSummary.textContent = chosenLabels.join(", ") || "everything";
@@ -122,7 +143,7 @@ function findChosenFood() {
 }
 
 function describeList(matchCount) {
-  if (!groupBoxes.some((box) => box.checked)) return "Nothing is ticked. Tick a kind of place to see it.";
+  if (!categoryBoxes.some((box) => box.checked)) return "Nothing is ticked. Tick a kind of place to see it.";
   if (matchCount === 0) return "No place found. Try another word, or tick more boxes.";
   return matchCount === 1 ? "1 place" : `${matchCount} places`;
 }
@@ -132,13 +153,15 @@ function findMatches() {
   const chosenFoodIds = findChosenFood().map((choice) => choice.id);
   const placesOfAnyFood = findPlacesOfAnyFood();
   if (chosenFoodIds.length === 0) return placesOfAnyFood;
-  return placesOfAnyFood.filter((entry) => entry.foodIds.some((id) => chosenFoodIds.includes(id)));
+  return placesOfAnyFood.filter((entry) => entry.place.foodCategories.some((id) => chosenFoodIds.includes(id)));
 }
 
 function findPlacesOfAnyFood() {
-  const chosenGroups = new Set(groupBoxes.filter((box) => box.checked).map((box) => box.value));
+  const chosenCategories = new Set(categoryBoxes.filter((box) => box.checked).map((box) => box.value));
   const searchWords = simplify(searchBox.value).split(" ").filter(Boolean);
-  return entries.filter(({ place, searchText }) => chosenGroups.has(place.group) && hasWords(searchText, searchWords));
+  return entries.filter(
+    ({ place, searchText }) => chosenCategories.has(place.category) && hasWords(searchText, searchWords),
+  );
 }
 
 function hasWords(searchText, searchWords) {

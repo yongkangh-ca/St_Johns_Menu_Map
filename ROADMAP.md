@@ -4,6 +4,16 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 16:09 · Move the map and restaurant data into site/data
+
+- **What:** `site/data/map/map.json` has the settings of the map, `site/data/restaurants/places.json`
+  every place, and `site/data/restaurants/categories.json` the checkboxes. Each place now also has its
+  `tags` (before: `cuisines`), `category` (before: `group`) and `foodCategories`.
+  `site/data/README.md` explains every field. The page and the tools read the same files.
+- **Why:** The user wanted the data in its own folder, with the tags and categories of each place.
+  It is inside `site/` because Render publishes only that folder. The map pictures still come from
+  OpenStreetMap: its rules do not allow downloading them in bulk.
+
 ### 2026-12-28 16:05 · Add checkboxes for 20 kinds of food
 
 - **What:** Below the kinds of places there are now 20 kinds of food to tick, each with the number of

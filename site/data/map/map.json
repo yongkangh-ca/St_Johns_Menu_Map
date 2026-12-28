@@ -1,0 +1,12 @@
+{
+  "centre": { "latitude": 47.5655, "longitude": -52.7215 },
+  "startZoom": 14,
+  "mostDetailedZoom": 19,
+  "mapEdges": { "south": 47.40, "west": -53.00, "north": 47.72, "east": -52.48 },
+  "placesArea": { "south": 47.46, "west": -52.90, "north": 47.66, "east": -52.61 },
+  "pictures": {
+    "address": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "creditName": "OpenStreetMap",
+    "creditAddress": "https://www.openstreetmap.org/copyright"
+  }
+}

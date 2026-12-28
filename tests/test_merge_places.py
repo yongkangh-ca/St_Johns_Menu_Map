@@ -5,8 +5,8 @@ from tools.overture_places import write_full_street_words, write_phone
 
 
 def make_place(name: str, address: str = "", latitude: float = 47.56, **more_facts) -> dict:
-    return {"name": name, "address": address, "latitude": latitude, "longitude": -52.71, "group": "cafe",
-            "cuisines": [], "description": "Cafe", "phone": "", "openingHours": "", "website": "", **more_facts}
+    return {"name": name, "address": address, "latitude": latitude, "longitude": -52.71, "category": "cafe",
+            "tags": [], "description": "Cafe", "phone": "", "openingHours": "", "website": "", **more_facts}
 
 
 def test_the_same_place_is_joined_and_its_missing_facts_are_filled():

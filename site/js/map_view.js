@@ -1,42 +1,38 @@
 // The map, with a round pin for every place. Far away the pins shrink to dots, so that all of
 // them fit. Very near, they show their names. css/site.css does that with the classes from
-// showPinSize. The map stops at the edges of the area around St. John's.
+// showPinSize. The map stops at the edges that data/map/map.json gives.
 
 import { createCard } from "./place_card.js";
 import { findIcon } from "./place_icons.js";
 
-const CITY_CENTRE = [47.5655, -52.7215];
-// South-west and north-east corner. All places are inside (tests/test_update_places.py checks it).
-// The east is open sea. It makes the area wide enough for a large screen.
-const AREA_CORNERS = [[47.40, -53.00], [47.72, -52.48]];
-const START_ZOOM = 14;
 const FAR_ZOOM = 13;
 const NEAR_ZOOM = 16;
 const CLOSE_ZOOM = 17;
 const NAMES_ZOOM = 18;
-const MOST_DETAILED_ZOOM = 19;
 const EDGE_PIXELS = 40;
 
 let map;
 const markersById = new Map();
 
-export function setUpMap(places) {
+export function setUpMap(settings, places) {
+  const { south, west, north, east } = settings.mapEdges;
+  const edges = [[south, west], [north, east]];
   map = L.map("map", {
     zoomControl: false,
-    maxBounds: AREA_CORNERS,
+    maxBounds: edges,
     // 1 means that the edge does not give way when the visitor pulls the map over it
     maxBoundsViscosity: 1,
     // Hides the pins for the moment of zooming. Moving hundreds of them is slow on a phone.
     markerZoomAnimation: false,
   });
-  map.setView(CITY_CENTRE, START_ZOOM);
-  limitZoomOut();
-  map.on("resize", limitZoomOut);
+  map.setView([settings.centre.latitude, settings.centre.longitude], settings.startZoom);
+  limitZoomOut(edges);
+  map.on("resize", () => limitZoomOut(edges));
   L.control.zoom({ position: "topright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    bounds: AREA_CORNERS,
-    maxZoom: MOST_DETAILED_ZOOM,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  L.tileLayer(settings.pictures.address, {
+    bounds: edges,
+    maxZoom: settings.mostDetailedZoom,
+    attribution: `&copy; <a href="${settings.pictures.creditAddress}">${settings.pictures.creditName}</a> contributors`,
   }).addTo(map);
   for (const place of places) addPin(place);
   showPinSize();
@@ -44,15 +40,15 @@ export function setUpMap(places) {
 }
 
 // Zoomed out too far, the screen would be larger than the area and show other towns
-function limitZoomOut() {
+function limitZoomOut(edges) {
   const mustFillScreen = true;
-  map.setMinZoom(map.getBoundsZoom(AREA_CORNERS, mustFillScreen));
+  map.setMinZoom(map.getBoundsZoom(edges, mustFillScreen));
 }
 
 function addPin(place) {
   const content = document.createElement("div");
   const face = document.createElement("span");
-  face.className = `pin-face is-${place.group}`;
+  face.className = `pin-face is-${place.category}`;
   face.textContent = findIcon(place);
   const name = document.createElement("span");
   name.className = "pin-name";

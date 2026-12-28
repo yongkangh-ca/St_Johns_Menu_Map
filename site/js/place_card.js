@@ -8,7 +8,7 @@ const DAY_NAMES = { Mo: "Mon", Tu: "Tue", We: "Wed", Th: "Thu", Fr: "Fri", Sa: "
 // showOnMap is left out for the card on the map itself: its name is then not a button
 export function createCard(place, showOnMap) {
   const card = createElement("article", "card");
-  const icon = createElement("span", `card-icon is-${place.group}`, findIcon(place));
+  const icon = createElement("span", `card-icon is-${place.category}`, findIcon(place));
   icon.setAttribute("aria-hidden", "true");
   const facts = createElement("div", "card-facts");
   const name = createElement(showOnMap ? "button" : "strong", "card-name", place.name);

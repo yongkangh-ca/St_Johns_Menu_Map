@@ -93,8 +93,8 @@ def fill_missing_facts(place: dict, other: dict) -> None:
     if not place["website"] or (is_social_page(place["website"]) and other["website"]):
         place["website"] = other["website"]
     # "Restaurant" says less than "Restaurant: seafood"
-    if not place["cuisines"] and other["cuisines"] and place["group"] == other["group"]:
-        place["cuisines"], place["description"] = other["cuisines"], other["description"]
+    if not place["tags"] and other["tags"] and place["category"] == other["category"]:
+        place["tags"], place["description"] = other["tags"], other["description"]
 
 
 def is_social_page(website: str) -> bool:
