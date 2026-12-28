@@ -1,36 +1,27 @@
 """Checks the page in a hidden Microsoft Edge, with invented places and without the internet."""
 
 import re
-import threading
 
 import pytest
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Page, expect
 
 from tools.example_places import EXAMPLE_PLACES
-from tools.start_site import make_server
+from tools.hidden_browser import open_browser_page
 
-PLACES_AT_THE_START = len(EXAMPLE_PLACES) - 1
+# The edges of the map, the same as AREA_CORNERS in site/js/map_view.js
+WEST, EAST = -53.00, -52.48
+# Pins stand on whole pixels
+ROUNDING_DEGREES = 0.002
+MAP_MOVE_MS = 400
 CHOWDER_HOUSE = "Example Chowder House"
 
 
 @pytest.fixture
 def empty_page():
-    # Port 0 means: any free port, so a test never meets a copy the user has open
-    server = make_server(0)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="msedge", headless=True)
-        page = browser.new_page(viewport={"width": 1300, "height": 800},
-                                base_url=f"http://127.0.0.1:{server.server_port}")
-        page_errors = []
-        page.on("pageerror", lambda error: page_errors.append(str(error)))
+    with open_browser_page(viewport={"width": 1300, "height": 800}) as page:
         # The map pictures come from the internet, which tests must not use
         page.route("https://**", lambda route: route.abort())
         yield page
-        browser.close()
-    server.shutdown()
-    server.server_close()
-    assert page_errors == []
 
 
 @pytest.fixture
@@ -43,8 +34,8 @@ def page(empty_page: Page) -> Page:
 
 def test_the_real_places_are_all_on_the_map(empty_page: Page):
     empty_page.goto("/")
-    expect(empty_page.locator("#list-title")).to_contain_text("in total")
     real_places = empty_page.request.get("/places.json").json()
+    expect(empty_page.locator("#list-title")).to_have_text(f"{len(real_places)} places")
     expect(empty_page.locator(".pin")).to_have_count(len(real_places))
 
 
@@ -61,13 +52,49 @@ def test_a_card_shows_the_basic_facts(page: Page):
     expect(card.locator("a")).to_have_text(["+1-709-555-0100", "Website", "Directions"])
 
 
-def test_the_list_follows_the_map(page: Page):
-    expect(page.locator("#results .card")).to_have_count(PLACES_AT_THE_START)
-    for _ in range(3):
-        page.click(".leaflet-control-zoom-out")
-        page.wait_for_timeout(400)  # Leaflet ignores clicks while the map moves
-    expect(page.locator("#map")).to_have_class(re.compile("is-far"))
+def test_the_list_has_all_places_also_outside_the_screen(page: Page):
     expect(page.locator("#results .card")).to_have_count(len(EXAMPLE_PLACES))
+    page.click(".leaflet-control-zoom-in")
+    expect(page.locator("#results .card")).to_have_count(len(EXAMPLE_PLACES))
+
+
+@pytest.mark.parametrize("width, height", [(390, 844), (1300, 800), (1920, 1080)])
+def test_the_map_cannot_leave_the_area(page: Page, width: int, height: int):
+    page.set_viewport_size({"width": width, "height": height})
+    zoom_out = page.locator(".leaflet-control-zoom-out")
+    while zoom_out.get_attribute("aria-disabled") == "false":
+        zoom_out.click()
+        page.wait_for_timeout(MAP_MOVE_MS)
+    # Far away, the pins are small dots
+    expect(page.locator("#map")).to_have_class(re.compile("is-far"))
+    for right, down in [(1, 1), (-1, -1)]:
+        drag_map_to_its_edge(page, right, down)
+        west, east = read_map_edges(page)
+        assert west >= WEST - ROUNDING_DEGREES
+        assert east <= EAST + ROUNDING_DEGREES
+
+
+def drag_map_to_its_edge(page: Page, right: int, down: int) -> None:
+    box = page.locator("#map").bounding_box()
+    middle_x, middle_y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    for _ in range(5):
+        page.mouse.move(middle_x, middle_y)
+        page.mouse.down()
+        page.mouse.move(middle_x + right * box["width"] / 2.2, middle_y + down * box["height"] / 2.2, steps=4)
+        page.mouse.up()
+    page.wait_for_timeout(MAP_MOVE_MS)
+
+
+def read_map_edges(page: Page) -> tuple[float, float]:
+    """Calculate the west and east edge of the map from the positions of two pins."""
+    box = page.locator("#map").bounding_box()
+    first, second = EXAMPLE_PLACES[0], EXAMPLE_PLACES[-1]
+    # A pin has no size of its own, so its left edge is exactly its place
+    first_x, second_x = (page.locator(f'.pin[title="{place["name"]}"]').evaluate("pin => pin.getBoundingClientRect().x")
+                         for place in (first, second))
+    degrees_per_pixel = (first["longitude"] - second["longitude"]) / (first_x - second_x)
+    west = first["longitude"] - (first_x - box["x"]) * degrees_per_pixel
+    return west, west + box["width"] * degrees_per_pixel
 
 
 def test_a_click_on_a_name_or_a_pin_opens_the_card_on_the_map(page: Page):
@@ -100,8 +127,17 @@ def test_a_link_says_when_it_opens_facebook(page: Page):
     expect(links).to_have_text(["Facebook", "Directions"])
 
 
-def test_a_group_button_leaves_only_that_kind(page: Page):
-    page.click("[data-group='bar']")
-    expect(page.locator("#results .card-name")).to_have_text(["Invented Pub"])
-    page.click("[data-group='']")
-    expect(page.locator("#results .card")).to_have_count(PLACES_AT_THE_START)
+def test_several_kinds_can_be_ticked_at_the_same_time(page: Page):
+    names = page.locator("#results .card-name")
+    all_box = page.get_by_label("All", exact=True)
+    expect(all_box).to_be_checked()
+    all_box.uncheck()
+    expect(names).to_have_count(0)
+    expect(page.locator("#list-title")).to_contain_text("Tick a kind of place")
+    page.get_by_label("Pubs and bars").check()
+    page.get_by_label("Cafes").check()
+    expect(names).to_have_text(["Placeholder Caf\u00e9", "Invented Pub"])
+    expect(page.locator(".pin:not(.is-hidden)")).to_have_count(2)
+    expect(all_box).to_have_js_property("indeterminate", True)
+    all_box.check()
+    expect(names).to_have_count(len(EXAMPLE_PLACES))

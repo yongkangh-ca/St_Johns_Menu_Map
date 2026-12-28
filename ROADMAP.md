@@ -4,6 +4,17 @@ What changed, when, and why. Newest first.
 
 ---
 
+### 2026-12-28 15:58 · Add checkboxes, map edges and a phone speed test
+
+- **What:** The map stops at the edges of the St. John's area (`site/js/map_view.js`). Checkboxes
+  replace the buttons, so several kinds of places can be shown together. The list shows all places,
+  not only those in the part of the map on the screen. `tools/measure_phone.py` measures the
+  computing on a phone, and `tests/test_phone_speed.py` keeps it low. `tools/update_places.py` is
+  split into smaller files, and the tests and tools share `tools/hidden_browser.py`.
+- **Why:** The user could move the map to other countries, wanted to choose several kinds, did not
+  want the list tied to the map, and asked for a phone test and tidier code. Cards are now made once:
+  a search needs half the computing. Pins hide during a zoom, which makes zooming twice as light.
+
 ### 2026-12-28 15:47 · Add missing places and a website link for most of them
 
 - **What:** 628 places instead of 377, and 596 of them now have a link to a website, Facebook or

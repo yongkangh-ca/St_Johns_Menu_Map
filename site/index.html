@@ -19,14 +19,15 @@
       <p>Places to eat and drink in and around the city.</p>
       <label class="search-label" for="search-box">Find a place, a kind of food or a street</label>
       <input id="search-box" type="search" placeholder="sushi, Duckworth Street" autocomplete="off">
-      <div id="group-buttons" role="group" aria-label="Kind of place">
-        <button type="button" data-group="" aria-pressed="true">All</button>
-        <button type="button" data-group="restaurant" aria-pressed="false">Restaurants</button>
-        <button type="button" data-group="fast-food" aria-pressed="false">Fast food</button>
-        <button type="button" data-group="cafe" aria-pressed="false">Cafes</button>
-        <button type="button" data-group="sweets" aria-pressed="false">Bakeries and sweets</button>
-        <button type="button" data-group="bar" aria-pressed="false">Pubs and bars</button>
-      </div>
+      <fieldset id="group-choices">
+        <legend>Show on the map and in the list</legend>
+        <label><input type="checkbox" id="all-groups" checked> All</label>
+        <label data-group="restaurant"><input type="checkbox" name="group" value="restaurant" checked> Restaurants</label>
+        <label data-group="fast-food"><input type="checkbox" name="group" value="fast-food" checked> Fast food</label>
+        <label data-group="cafe"><input type="checkbox" name="group" value="cafe" checked> Cafes</label>
+        <label data-group="sweets"><input type="checkbox" name="group" value="sweets" checked> Bakeries and sweets</label>
+        <label data-group="bar"><input type="checkbox" name="group" value="bar" checked> Pubs and bars</label>
+      </fieldset>
       <p id="list-title" role="status">Loading the places.</p>
     </header>
     <div id="results"></div>

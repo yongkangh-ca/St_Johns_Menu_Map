@@ -1,20 +1,23 @@
 // Starts the page: loads the places, and decides which ones the list and the map show.
 
-import { setUpMap, isInView, showOnlyOnMap, showPlacesOnMap, openOnMap } from "./map_view.js";
+import { setUpMap, showOnlyOnMap, showPlacesOnMap, openOnMap } from "./map_view.js";
 import { createCard } from "./place_card.js";
 
 const SEARCH_WAIT_MS = 400;
 
-let places = [];
-let chosenGroup = "";
+// Each entry has the place, its card in the list, and its text for the search. They are made once,
+// because making them again for every letter is slow on a phone.
+let entries = [];
 let searchTimer = 0;
 
 const searchBox = document.getElementById("search-box");
-const groupButtons = [...document.querySelectorAll("#group-buttons button")];
+const allGroupsBox = document.getElementById("all-groups");
+const groupBoxes = [...document.querySelectorAll("#group-choices [name='group']")];
 const listTitle = document.getElementById("list-title");
 const results = document.getElementById("results");
 
 async function start() {
+  let places;
   try {
     const response = await fetch("places.json");
     if (!response.ok) throw new Error(response.statusText);
@@ -23,46 +26,68 @@ async function start() {
     listTitle.textContent = "Cannot load the places. Check your internet and load the page again.";
     return;
   }
-  setUpMap(places, showList);
+  setUpMap(places);
+  entries = places.map(createEntry);
   searchBox.addEventListener("input", search);
-  for (const button of groupButtons) button.addEventListener("click", () => chooseGroup(button));
-  showList();
+  allGroupsBox.addEventListener("change", chooseAllGroups);
+  for (const box of groupBoxes) box.addEventListener("change", chooseGroups);
+  // After a reload, some browsers remember which boxes were ticked
+  chooseGroups();
 }
 
-function chooseGroup(chosenButton) {
-  chosenGroup = chosenButton.dataset.group;
-  for (const button of groupButtons) button.setAttribute("aria-pressed", button === chosenButton);
-  showList();
+function createEntry(place) {
+  return {
+    place,
+    card: createCard(place, () => openOnMap(place.id)),
+    searchText: simplify(`${place.name} ${place.description} ${place.address}`),
+  };
+}
+
+function chooseAllGroups() {
+  for (const box of groupBoxes) box.checked = allGroupsBox.checked;
+  chooseGroups();
+}
+
+function chooseGroups() {
+  const tickedCount = groupBoxes.filter((box) => box.checked).length;
+  allGroupsBox.checked = tickedCount === groupBoxes.length;
+  // Shows a dash in the box: some kinds are ticked, but not all
+  allGroupsBox.indeterminate = tickedCount > 0 && !allGroupsBox.checked;
+  showMatches();
 }
 
 function search() {
-  showList();
+  showMatches();
   clearTimeout(searchTimer);
   if (!searchBox.value.trim()) return;
   // Wait until the visitor stops typing, so the map does not jump with every letter
-  searchTimer = setTimeout(() => showPlacesOnMap(findMatches()), SEARCH_WAIT_MS);
+  searchTimer = setTimeout(() => showPlacesOnMap(findMatches().map((entry) => entry.place)), SEARCH_WAIT_MS);
 }
 
-function showList() {
+// The list shows every match, also the ones outside the part of the map on the screen
+function showMatches() {
   const matches = findMatches();
-  showOnlyOnMap(new Set(matches.map((place) => place.id)));
-  // A search looks everywhere. Without one, the list follows the map.
-  const isSearching = searchBox.value.trim() !== "";
-  const listedPlaces = isSearching ? matches : matches.filter(isInView);
-  listTitle.textContent = isSearching
-    ? `${matches.length} found`
-    : `${listedPlaces.length} in this part of the map, ${matches.length} in total`;
-  results.replaceChildren(...listedPlaces.map((place) => createCard(place, () => openOnMap(place.id))));
+  showOnlyOnMap(new Set(matches.map((entry) => entry.place.id)));
+  results.replaceChildren(...matches.map((entry) => entry.card));
+  listTitle.textContent = describeList(matches.length);
+}
+
+function describeList(matchCount) {
+  if (!groupBoxes.some((box) => box.checked)) return "Nothing is ticked. Tick a kind of place to see it.";
+  if (matchCount === 0) return "No place found. Try another word, or tick more kinds.";
+  return matchCount === 1 ? "1 place" : `${matchCount} places`;
 }
 
 function findMatches() {
+  const chosenGroups = new Set(groupBoxes.filter((box) => box.checked).map((box) => box.value));
   const searchWords = simplify(searchBox.value).split(" ").filter(Boolean);
-  return places.filter((place) => {
-    if (chosenGroup && place.group !== chosenGroup) return false;
-    const placeText = simplify(`${place.name} ${place.description} ${place.address}`);
-    // "yellowbelly" must also find "Yellow Belly"
-    return searchWords.every((word) => placeText.includes(word)) || placeText.replaceAll(" ", "").includes(searchWords.join(""));
-  });
+  return entries.filter(({ place, searchText }) => chosenGroups.has(place.group) && hasWords(searchText, searchWords));
+}
+
+function hasWords(searchText, searchWords) {
+  // "yellowbelly" must also find "Yellow Belly"
+  return searchWords.every((word) => searchText.includes(word))
+    || searchText.replaceAll(" ", "").includes(searchWords.join(""));
 }
 
 // Makes different ways to write a name the same: "Caf\u00e9" and "cafe", "Fish & Chips" and "fish and

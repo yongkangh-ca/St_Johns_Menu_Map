@@ -14,8 +14,9 @@ Double-click `Start Food Map.bat`. The page opens at <http://127.0.0.1:5090/>.
 You need [uv](https://docs.astral.sh/uv/), which installs Python.
 
 - The colour of a pin is the kind of place, its picture is the food. Zoom in to see the names.
-- The list shows the places in the part of the map you see. Search looks everywhere: for a name,
-  a kind of food or a street.
+- The list shows all places. Tick the kinds you want to see, and search for a name, a kind of food
+  or a street. The list and the map always show the same places.
+- The map ends at the edges of the St. John's area.
 - Click a name or a pin to open the place on the map.
 
 ## Good to know
@@ -25,6 +26,22 @@ A place can be closed or missing, and many have no opening hours. A place withou
 links to its Facebook or Instagram page. About 30 places have none that we could find. "Near Water Street" means that only the nearest street
 is known. Correct a place on [openstreetmap.org](https://www.openstreetmap.org), then run
 `uv run python tools/update_places.py`.
+
+## On a phone
+
+The page is a light one. Measured in December 2026 with `uv run python tools/measure_phone.py`, on a
+desktop computer made 4 times slower to imitate a middle-class phone:
+
+| Step | Work of the processor | Longest wait |
+| --- | --- | --- |
+| Open the page | 0.75 s | 0.14 s |
+| Zoom the map out | 0.39 s | 0.17 s |
+| Type a search | 0.32 s | under 0.05 s |
+| Swipe through the list | 0.04 s | under 0.05 s |
+| Do nothing for 5 seconds | 0.004 s | under 0.05 s |
+
+The download is 86 KB compressed, plus the map pictures. A real phone will differ, and the work of
+its graphics chip is not counted.
 
 ## Put it on Render
 
@@ -44,10 +61,13 @@ Microsoft Edge and need no internet.
 | --- | --- |
 | `tools/start_site.py` | Shows the website on this computer |
 | `tools/update_places.py` | Downloads all places into `site/places.json` |
+| `tools/describe_place.py`, `tools/nearest_street.py`, `tools/distance.py` | Parts of `update_places.py` |
 | `tools/overture_places.py` | Reads Overture Maps, used by `update_places.py` |
 | `tools/merge_places.py` | Joins the two collections, used by `update_places.py` |
 | `tools/check_websites.py` | Opens the website of every place, and lists dead and strange ones |
 | `tools/place_fixes.py` | Corrections by hand, used by `update_places.py` |
+| `tools/measure_phone.py` | Measures how much computing the page needs on a phone |
+| `tools/hidden_browser.py` | Opens the page in a hidden browser, for the tests and tools |
 | `tools/take_pictures.py` | Takes pictures of the page, to check it or for this README |
 | `tools/example_places.py` | Invented places for the tests and the README picture |
 

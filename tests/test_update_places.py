@@ -2,23 +2,15 @@
 
 import json
 
-from tools.update_places import (
-    PLACES_FILE,
-    add_chain_websites,
-    add_ids,
-    add_missing_streets,
-    describe_place,
-    is_removed,
-    is_usable_website,
-    remove_doubles,
-    write_description,
-    write_street_address,
-)
+from tools.describe_place import describe_place, is_usable_website, write_description, write_street_address
+from tools.nearest_street import add_missing_streets
+from tools.update_places import PLACES_FILE, add_chain_websites, add_ids, is_removed, remove_doubles
 
 FEWEST_PLACES = 550
 # Most places have a website, or a page on Facebook
 FEWEST_WEBSITES = 500
-SOUTH, NORTH, WEST, EAST = 47.4, 47.7, -52.95, -52.55
+# The edges of the map, the same as AREA_CORNERS in site/js/map_view.js
+SOUTH, NORTH, WEST, EAST = 47.40, 47.72, -53.00, -52.48
 GROUPS = {"restaurant", "fast-food", "cafe", "sweets", "bar"}
 
 

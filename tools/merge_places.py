@@ -4,11 +4,11 @@ OpenStreetMap is the base, because people check its places on the street. Overtu
 facts, and adds the places that OpenStreetMap does not have.
 """
 
-import math
 import re
 import unicodedata
 
-METRES_PER_DEGREE = 111_320
+from tools.distance import measure_distance
+
 # Two sources never put a place on exactly the same point, and sometimes differ in its house number
 SAME_SPOT_METRES = 75
 # Without a house number to compare. The two ends of the Avalon Mall are this far from each other.
@@ -21,7 +21,8 @@ STREET_WORDS = "road|street|avenue|drive|lane|square|place|crescent|boulevard|pa
 # Words that one source writes and the other leaves out
 EXTRA_WORDS = {
     "a", "and", "at", "bar", "bistro", "cafe", "canada", "co", "company", "eatery", "famous", "grill", "in",
-    "inc", "johns", "lounge", "ltd", "nl", "of", "on", "pub", "resto", "restaurant", "restaurants", "st", "takeout", "the",
+    "inc", "johns", "lounge", "ltd", "nl", "of", "on", "pub", "resto", "restaurant", "restaurants", "st", "takeout",
+    "the",
 }
 
 
@@ -98,13 +99,3 @@ def fill_missing_facts(place: dict, other: dict) -> None:
 
 def is_social_page(website: str) -> bool:
     return bool(re.search(r"//([\w-]+\.)?(facebook|instagram)\.com/", website.lower()))
-
-
-def measure_distance(one: dict, other: dict) -> float:
-    return math.hypot(*measure_metres(one, other["latitude"], other["longitude"]))
-
-
-def measure_metres(place: dict, latitude: float, longitude: float) -> tuple[float, float]:
-    """How far east and north of the place a point is."""
-    degree_width = METRES_PER_DEGREE * math.cos(math.radians(place["latitude"]))
-    return (longitude - place["longitude"]) * degree_width, (latitude - place["latitude"]) * METRES_PER_DEGREE
